@@ -32,8 +32,8 @@ final class DayStatus {
 	/**
 	 * Condenses a day of the calendar json into one status for map and items table.
 	 *
-	 * @param array     $day day array of the calendar json
-	 * @param bool|null $hasSlots overrides the slot check, for day arrays without slots (precomputed)
+	 * @param array<mixed> $day day array of the calendar json
+	 * @param bool|null    $hasSlots overrides the slot check, for day arrays without slots (precomputed)
 	 *
 	 * @return string one of the class constants
 	 */

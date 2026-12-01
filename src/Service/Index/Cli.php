@@ -20,6 +20,8 @@ class Cli {
 	/**
 	 * Shows the state of the index.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand status
 	 */
 	public function status( $args, $assocArgs ): void {
@@ -48,6 +50,8 @@ class Cli {
 	 * default: 500
 	 * ---
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand rebuild
 	 */
 	public function rebuild( $args, $assocArgs ): void {
@@ -73,6 +77,8 @@ class Cli {
 	 * [--repair]
 	 * : Re-project posts with differences and remove orphaned rows.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand verify
 	 */
 	public function verify( $args, $assocArgs ): void {
@@ -94,6 +100,8 @@ class Cli {
 	/**
 	 * Drops the index tables. They are recreated and refilled on the next request.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand drop
 	 */
 	public function drop( $args, $assocArgs ): void {

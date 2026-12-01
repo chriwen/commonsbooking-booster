@@ -237,8 +237,8 @@ class Guard {
 	/**
 	 * Starts a full rebuild. Until it is complete, all reads use the original queries.
 	 *
-	 * @param string $code see {@see self::describeRebuild()}
-	 * @param array  $args
+	 * @param string       $code see {@see self::describeRebuild()}
+	 * @param array<mixed> $args
 	 *
 	 * @return string the reason (English)
 	 */
@@ -265,9 +265,9 @@ class Guard {
 	/**
 	 * Text for the reason of a rebuild.
 	 *
-	 * @param string $code plugin_version|unindexed_post|many_changes|manual|tables_missing
-	 * @param array  $args
-	 * @param bool   $translate false for log and WP-CLI
+	 * @param string       $code plugin_version|unindexed_post|many_changes|manual|tables_missing
+	 * @param array<mixed> $args
+	 * @param bool         $translate false for log and WP-CLI
 	 *
 	 * @return string
 	 */

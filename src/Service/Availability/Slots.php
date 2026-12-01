@@ -31,7 +31,7 @@ class Slots {
 	 * Returns the slots of a day grid whose most important timeframe is a bookable timeframe.
 	 * Same condition as the API always used: the timeframe type decides, nothing else.
 	 *
-	 * @param array $grid slots from {@see \CommonsBooking\Model\Day::getGrid()}
+	 * @param array<mixed> $grid slots from {@see \CommonsBooking\Model\Day::getGrid()}
 	 *
 	 * @return array<int, array{start: int, end: int, timeframe: WP_Post}>
 	 */
@@ -116,7 +116,7 @@ class Slots {
 	/**
 	 * Packs the bookable slots of consecutive days.
 	 *
-	 * @param array<int, array{date: string, slots: array}> $days in date order, slots from {@see self::bookableSlots()}
+	 * @param array<int, array{date: string, slots: array<mixed>}> $days in date order, slots from {@see self::bookableSlots()}
 	 *
 	 * @return string
 	 * @throws \Exception

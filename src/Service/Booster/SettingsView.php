@@ -268,8 +268,8 @@ class SettingsView {
 	/**
 	 * Renders the status row (CMB2 render_row_cb).
 	 *
-	 * @param array $field_args unused
-	 * @param mixed $field unused
+	 * @param array<mixed> $field_args unused
+	 * @param mixed        $field unused
 	 *
 	 * @return void
 	 */
@@ -876,7 +876,7 @@ class SettingsView {
 	/**
 	 * Time of the last run of a check, "not yet" if it never ran.
 	 *
-	 * @param array|null $check
+	 * @param array<mixed>|null $check
 	 *
 	 * @return string
 	 */

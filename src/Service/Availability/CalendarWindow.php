@@ -172,6 +172,8 @@ final class CalendarWindow {
 	 *
 	 * @return array{day: array, types: string[]} the day array of the calendar json and the
 	 *               lists of the calendar json the day belongs to (holidays, bookedDays, lockDays, partiallyBookedDays)
+	 *
+	 * @return array<mixed>
 	 */
 	public function mapDay( Day $day, ?DayFacts $facts ): array {
 		$allLocked = true;
@@ -238,7 +240,7 @@ final class CalendarWindow {
 	 *
 	 * @param Day $day
 	 *
-	 * @return array day array of a day that can not be booked
+	 * @return array<mixed> day array of a day that can not be booked
 	 */
 	public static function getLockedDayArray( Day $day ): array {
 		return [

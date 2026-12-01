@@ -66,6 +66,8 @@ class Verifier {
 	 * @param bool     $repair re-project posts with differences and remove orphaned rows
 	 *
 	 * @return array{checked: int, mismatches: array<int, array>, orphans: int}
+	 *
+	 * @return array<mixed>
 	 */
 	public static function verify( ?int $sampleSize = null, bool $repair = false ): array {
 		global $wpdb;

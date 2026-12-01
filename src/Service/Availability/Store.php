@@ -26,7 +26,7 @@ class Store {
 	/**
 	 * Rows loaded in this request, by "locationId:itemId".
 	 *
-	 * @var array<string, array|null>
+	 * @var array<string, array<mixed>|null>
 	 */
 	private static array $rows = [];
 
@@ -73,7 +73,7 @@ class Store {
 	 *
 	 * @param array<int, array{0:int,1:int}> $pairs list of [itemId, locationId]
 	 *
-	 * @return array<string, array> rows by "locationId:itemId", missing pairs are left out
+	 * @return array<mixed> rows by "locationId:itemId", missing pairs are left out
 	 */
 	public static function loadWithSlots( array $pairs ): array {
 		$byLocation = [];
@@ -90,7 +90,7 @@ class Store {
 	 * @param array<int, array<int, true>> $byLocation item ids (as keys) by location id
 	 * @param bool                         $withSlots whether to include the packed slots
 	 *
-	 * @return array<string, array> rows by "locationId:itemId"
+	 * @return array<mixed> rows by "locationId:itemId"
 	 */
 	private static function query( array $byLocation, bool $withSlots ): array {
 		global $wpdb;
@@ -116,8 +116,8 @@ class Store {
 	/**
 	 * Returns the offset of a day in a usable row, null if the day is not covered.
 	 *
-	 * @param array  $row
-	 * @param string $date Y-m-d
+	 * @param array<mixed> $row
+	 * @param string       $date Y-m-d
 	 *
 	 * @return int|null
 	 */
@@ -137,6 +137,8 @@ class Store {
 	 * @param int $locationId
 	 *
 	 * @return array|null the row, null if there is none
+	 *
+	 * @return array<mixed>
 	 */
 	public static function get( int $itemId, int $locationId ): ?array {
 		self::preload( [ [ $itemId, $locationId ] ] );
@@ -158,7 +160,7 @@ class Store {
 	/**
 	 * Returns true if the row may be used to answer a request.
 	 *
-	 * @param array|null $row
+	 * @param array<mixed>|null $row
 	 *
 	 * @return bool
 	 */
@@ -179,8 +181,8 @@ class Store {
 	/**
 	 * Returns the flags of a day from a usable row.
 	 *
-	 * @param array  $row
-	 * @param string $date Y-m-d
+	 * @param array<mixed> $row
+	 * @param string       $date Y-m-d
 	 *
 	 * @return int|null null if the day is not covered by the row
 	 */

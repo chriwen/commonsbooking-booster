@@ -391,8 +391,8 @@ class Maintenance {
 	/**
 	 * Compares the days both computations cover.
 	 *
-	 * @param array $row
-	 * @param array $fresh result of {@see Calculator::compute()}
+	 * @param array<mixed> $row
+	 * @param array<mixed> $fresh result of {@see Calculator::compute()}
 	 *
 	 * @return bool
 	 */
@@ -424,10 +424,10 @@ class Maintenance {
 	/**
 	 * Slots of a day with the timeframe index replaced by timeframe, location and item id.
 	 *
-	 * @param array $unpacked result of {@see Slots::unpack()}
-	 * @param int   $offset day offset
+	 * @param array<mixed> $unpacked result of {@see Slots::unpack()}
+	 * @param int          $offset day offset
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function resolveSlots( array $unpacked, int $offset ): array {
 		return array_map(

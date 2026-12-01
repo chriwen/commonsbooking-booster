@@ -57,6 +57,8 @@ class AssignedTimeframes {
 	 * start (int|null), end (int|null = open end), repetition, weekdays (int[], 1 = Monday), manual_dates (Y-m-d),
 	 * grid (full|slot|hourly|null), start_time, end_time (H:i|null), items / locations ({@see self::assignment()}),
 	 * effective_at (ids of the other side at which the entry is effective), effective (bool), group, can_edit, hint.
+	 *
+	 * @return array<mixed>
 	 */
 	public static function forItem( int $itemId, ?int $now = null ): array {
 		return self::forEntity( 'item', $itemId, $now );
@@ -69,6 +71,8 @@ class AssignedTimeframes {
 	 * @param int|null $now timestamp used for grouping (default: current local time)
 	 *
 	 * @return array{groups: array<string, array[]>, counterparts: int[]}
+	 *
+	 * @return array<mixed>
 	 */
 	public static function forLocation( int $locationId, ?int $now = null ): array {
 		return self::forEntity( 'location', $locationId, $now );
@@ -83,6 +87,8 @@ class AssignedTimeframes {
 	 * @param int|null $now
 	 *
 	 * @return array{groups: array<string, array[]>, counterparts: int[]}
+	 *
+	 * @return array<mixed>
 	 */
 	private static function forEntity( string $entity, int $entityId, ?int $now ): array {
 		$now        = $now ?? current_time( 'timestamp' );
@@ -163,6 +169,8 @@ class AssignedTimeframes {
 	 * @param int|null       $now timestamp used for grouping (default: current local time)
 	 *
 	 * @return array{groups: array<string, array[]>, items: int[], locations: int[]} items / locations: those of the timeframe
+	 *
+	 * @return array<mixed>
 	 */
 	public static function forTimeframe( TimeframeModel $timeframe, ?int $now = null ): array {
 		$now        = $now ?? current_time( 'timestamp' );
@@ -369,6 +377,8 @@ class AssignedTimeframes {
 	 * @param int            $todayEnd
 	 *
 	 * @return array|null null if the timeframe does not concern the entity
+	 *
+	 * @return array<mixed>
 	 */
 	private static function buildTimeframeEntry( TimeframeModel $timeframe, string $entity, int $entityId, array $counterparts, int $todayStart, int $todayEnd ): ?array {
 		$type = $timeframe->getType();
@@ -395,13 +405,13 @@ class AssignedTimeframes {
 	 * Builds the entry array of a timeframe (shared by the item / location overview and {@see self::forTimeframe()}).
 	 *
 	 * @param TimeframeModel $timeframe
-	 * @param array          $items       {@see self::assignment()}
-	 * @param array          $locations   {@see self::assignment()}
+	 * @param array<mixed>   $items       {@see self::assignment()}
+	 * @param array<mixed>   $locations   {@see self::assignment()}
 	 * @param int[]          $effectiveAt
 	 * @param int            $todayStart
 	 * @param int            $todayEnd
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function timeframeEntry( TimeframeModel $timeframe, array $items, array $locations, array $effectiveAt, int $todayStart, int $todayEnd ): array {
 		$type     = $timeframe->getType();
@@ -448,6 +458,8 @@ class AssignedTimeframes {
 	 * @param int              $todayEnd
 	 *
 	 * @return array|null
+	 *
+	 * @return array<mixed>
 	 */
 	private static function buildRestrictionEntry( RestrictionModel $restriction, string $entity, int $entityId, array $counterparts, int $todayStart, int $todayEnd ): ?array {
 		$itemId     = intval( $restriction->getMeta( RestrictionModel::META_ITEM_ID ) );

@@ -125,8 +125,10 @@ class Booking extends \CommonsBooking\Model\Timeframe {
 
 	/**
 	 * Send mail to booking user, that it was canceled.
+	 *
+	 * @return void
 	 */
-	protected function sendCancellationMail() {
+	protected function sendCancellationMail(): void {
 		$booking_msg = new BookingMessage( $this->getPost()->ID, 'canceled' );
 		$booking_msg->triggerMail();
 	}
@@ -171,8 +173,12 @@ class Booking extends \CommonsBooking\Model\Timeframe {
 	 * @throws Exception
 	 */
 	public function getBookableTimeFrame(): ?\CommonsBooking\Model\Timeframe {
-		$locationId = $this->getMeta( \CommonsBooking\Model\Timeframe::META_LOCATION_ID );
-		$itemId     = $this->getMeta( \CommonsBooking\Model\Timeframe::META_ITEM_ID );
+		$locationId = $this->getLocationID();
+		$itemId     = $this->getItemID();
+
+		if ( $locationId === null || $itemId === null ) {
+			return null;
+		}
 
 		$response = Timeframe::getBookable(
 			[ $locationId ],
@@ -194,8 +200,10 @@ class Booking extends \CommonsBooking\Model\Timeframe {
 	 * This leads to a lot of post meta for bookings that only make sense in a timeframe context.
 	 *
 	 * @throws Exception
+	 *
+	 * @return void
 	 */
-	public function assignBookableTimeframeFields() {
+	public function assignBookableTimeframeFields(): void {
 		$timeframe = $this->getBookableTimeFrame();
 		if ( $timeframe ) {
 			$neededMetaFields = [
@@ -282,7 +290,7 @@ class Booking extends \CommonsBooking\Model\Timeframe {
 	 *
 	 * @since 2.9.0
 	 *
-	 * @return array|null
+	 * @return Booking[]
 	 * @throws Exception
 	 */
 	public function getAdjacentBookings(): ?array {
@@ -297,7 +305,7 @@ class Booking extends \CommonsBooking\Model\Timeframe {
 	 * @since 2.9.0
 	 *
 	 * @param WP_User $user
-	 * @return array
+	 * @return Booking[]
 	 */
 	public function getBookingChain( WP_User $user ): array {
 		$bookingChain    = [];
@@ -330,7 +338,7 @@ class Booking extends \CommonsBooking\Model\Timeframe {
 	 * Returns time from repetition-[start/end] field in format H:i.
 	 * We need this meta-field in order to display the pick-up and return time to the user.
 	 *
-	 * @param $fieldName
+	 * @param string $fieldName
 	 *
 	 * @return string
 	 */
@@ -756,7 +764,7 @@ class Booking extends \CommonsBooking\Model\Timeframe {
 	 *
 	 * @since 2.9.0
 	 *
-	 * @param int|array|string $term
+	 * @param int|string|array<int|string> $term
 	 * @return bool
 	 */
 	public function termsApply( $term ): bool {
@@ -983,9 +991,9 @@ class Booking extends \CommonsBooking\Model\Timeframe {
 	 *
 	 * @since 2.9.0
 	 *
-	 * @param Booking[]   $bookings The booking to check
-	 * @param array|false $terms The terms that the bookings are filtered against
-	 * @return array|null
+	 * @param Booking[]                    $bookings The booking to check
+	 * @param int|string|array<int|string> $terms The terms that the bookings are filtered against
+	 * @return Booking[]|null
 	 */
 	public static function filterTermsApply( array $bookings, $terms ): ?array {
 		if ( ! empty( $terms ) ) {
@@ -1009,9 +1017,9 @@ class Booking extends \CommonsBooking\Model\Timeframe {
 	 *
 	 * @since 2.9.0
 	 *
-	 * @param   array   $bookings
-	 * @param WP_User $user
-	 * @return array|null
+	 * @param Booking[] $bookings
+	 * @param WP_User   $user
+	 * @return Booking[]|null
 	 */
 	public static function filterForUser( array $bookings, WP_User $user ): ?array {
 		return array_filter(

@@ -136,7 +136,7 @@ class Index {
 	/**
 	 * Builds the conditions on the main table that don't depend on items / locations.
 	 *
-	 * @param array $criteria
+	 * @param array<mixed> $criteria
 	 *
 	 * @return string SQL condition
 	 */
@@ -185,7 +185,7 @@ class Index {
 	 * Same sanitizing as the legacy queries: empty values are dropped (no filter), all others are cast to int.
 	 * A non-empty list of invalid values therefore results in IN (0), which matches nothing.
 	 *
-	 * @param array $values
+	 * @param array<mixed> $values
 	 *
 	 * @return int[]
 	 */
@@ -308,6 +308,8 @@ class Index {
 	 *
 	 * @return array{rows: array<int, array>, entities: array<int, array<string, int[]>>} rows of the index; entities by
 	 *         post id and type (item|location) for the rows with is_multi = 1
+	 *
+	 * @return array<mixed>
 	 */
 	public static function findRoleLimitedTimeframes( array $itemIds, array $locationIds ): array {
 		global $wpdb;
@@ -345,8 +347,8 @@ class Index {
 	/**
 	 * Placeholders for an SQL IN (...) list whose values are passed to $wpdb->prepare().
 	 *
-	 * @param array  $values the values the list is built for (only the count matters)
-	 * @param string $format %s or %d
+	 * @param array<mixed> $values the values the list is built for (only the count matters)
+	 * @param string       $format %s or %d
 	 *
 	 * @return string e.g. "%s,%s,%s"
 	 */

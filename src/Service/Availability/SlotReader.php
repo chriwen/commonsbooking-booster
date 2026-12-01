@@ -128,9 +128,9 @@ class SlotReader {
 	 * Loads the rows of the current user's access profiles for the pairs with role limited timeframes.
 	 *
 	 * @param array<int, array{0:int,1:int}> $pairs
-	 * @param array<string, array>           $rows pair rows by "locationId:itemId"
+	 * @param array<string, array<mixed>>    $rows pair rows by "locationId:itemId"
 	 *
-	 * @return array<string, array> by "locationId:itemId:accessProfile"
+	 * @return array<mixed> by "locationId:itemId:accessProfile"
 	 */
 	private static function loadAccessProfileRows( array $pairs, array $rows ): array {
 		if ( ! AccessProfile::isEnabled() ) {
@@ -150,14 +150,16 @@ class SlotReader {
 	/**
 	 * Returns the stored row and its unpacked slots, computes the pair if the row is not usable.
 	 *
-	 * @param int                  $itemId
-	 * @param int                  $locationId
-	 * @param array|null           $row from {@see Store::loadWithSlots()}
-	 * @param string               $from first day of the horizon
-	 * @param array<string, array> $accessRows from {@see self::loadAccessProfileRows()}
+	 * @param int               $itemId
+	 * @param int               $locationId
+	 * @param array<mixed>|null $row from {@see Store::loadWithSlots()}
+	 * @param string            $from first day of the horizon
+	 * @param array<mixed>      $accessRows from {@see self::loadAccessProfileRows()}
 	 *
 	 * @return array{0: array, 1: array}|null [row with days_from and days, unpacked slots], null for live
 	 * @throws \Exception
+	 *
+	 * @return array<mixed>
 	 */
 	private static function getPairData( int $itemId, int $locationId, ?array $row, string $from, array $accessRows ): ?array {
 		if ( Store::isUsable( $row ) && $row['slots'] !== null ) {
@@ -179,14 +181,16 @@ class SlotReader {
 	/**
 	 * Row and unpacked slots of the current user's access profile, computed if there is no usable row.
 	 *
-	 * @param int                  $itemId
-	 * @param int                  $locationId
-	 * @param array                $pairRow
-	 * @param string               $from
-	 * @param array<string, array> $accessRows
+	 * @param int          $itemId
+	 * @param int          $locationId
+	 * @param array<mixed> $pairRow
+	 * @param string       $from
+	 * @param array<mixed> $accessRows
 	 *
 	 * @return array{0: array, 1: array}|null
 	 * @throws \Exception
+	 *
+	 * @return array<mixed>
 	 */
 	private static function getAccessProfileData( int $itemId, int $locationId, array $pairRow, string $from, array $accessRows ): ?array {
 		if ( ! AccessProfile::isEnabled() ) {
@@ -211,6 +215,8 @@ class SlotReader {
 	 * @param string                                            $from
 	 *
 	 * @return array{0: array, 1: array}|null
+	 *
+	 * @return array<mixed>
 	 */
 	private static function fromComputed( array $computed, string $from ): ?array {
 		if ( $computed['from'] !== $from || $computed['slots'] === null ) {

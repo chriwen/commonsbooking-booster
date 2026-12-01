@@ -38,7 +38,7 @@ class Diagnostics {
 	/**
 	 * Events of this request, written on shutdown.
 	 *
-	 * @var array<int, array>
+	 * @var array<int, array<mixed>>
 	 */
 	private static array $pending = [];
 
@@ -61,9 +61,9 @@ class Diagnostics {
 	/**
 	 * Records an index change (rows of a post were created, changed or removed).
 	 *
-	 * @param array|null $old
-	 * @param array|null $new
-	 * @param int|null   $postId
+	 * @param array<mixed>|null $old
+	 * @param array<mixed>|null $new
+	 * @param int|null          $postId
 	 *
 	 * @return void
 	 */
@@ -123,8 +123,8 @@ class Diagnostics {
 	/**
 	 * Stores the result of a check run.
 	 *
-	 * @param string $name guard_deep|index_verify|availability_verify|availability_refresh
-	 * @param array  $result
+	 * @param string       $name guard_deep|index_verify|availability_verify|availability_refresh
+	 * @param array<mixed> $result
 	 *
 	 * @return void
 	 */
@@ -138,7 +138,7 @@ class Diagnostics {
 	/**
 	 * Last run and result of every check (guard, verifications), shown on the settings page.
 	 *
-	 * @return array<string, array>
+	 * @return array<mixed>
 	 */
 	public static function getChecks(): array {
 		$checks = get_option( self::CHECKS_OPTION, [] );
@@ -151,6 +151,8 @@ class Diagnostics {
 	 * availability sample. Differences are repaired.
 	 *
 	 * @return array{rebuild: ?string, deep: array, index: array, availability: array}
+	 *
+	 * @return array<mixed>
 	 */
 	public static function runAllChecks(): array {
 		$result = [
@@ -301,7 +303,7 @@ class Diagnostics {
 	/**
 	 * Current state of a post from the activity log: does the index still match WordPress?
 	 *
-	 * @param array $event
+	 * @param array<mixed> $event
 	 *
 	 * @return string ok|pending|mismatch
 	 */

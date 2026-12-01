@@ -27,7 +27,7 @@ class AccessStore {
 	/**
 	 * Rows loaded in this request, by "locationId:itemId:accessProfile", null if there is none.
 	 *
-	 * @var array<string, array|null>
+	 * @var array<string, array<mixed>|null>
 	 */
 	private static array $rows = [];
 
@@ -72,6 +72,8 @@ class AccessStore {
 	 * @param string $accessProfile
 	 *
 	 * @return array|null the row, null if there is none
+	 *
+	 * @return array<mixed>
 	 */
 	public static function get( int $itemId, int $locationId, string $accessProfile ): ?array {
 		self::preload( [ [ $itemId, $locationId, $accessProfile ] ] );
@@ -84,7 +86,7 @@ class AccessStore {
 	 *
 	 * @param array<int, array{0:int,1:int,2:string}> $requests list of [itemId, locationId, accessProfile]
 	 *
-	 * @return array<string, array> rows by "locationId:itemId:accessProfile", missing ones are left out
+	 * @return array<mixed> rows by "locationId:itemId:accessProfile", missing ones are left out
 	 */
 	public static function loadWithSlots( array $requests ): array {
 		return $requests ? self::query( $requests, true ) : [];
@@ -97,7 +99,7 @@ class AccessStore {
 	 * @param array<int, array{0:int,1:int,2:string}> $requests
 	 * @param bool                                    $withSlots
 	 *
-	 * @return array<string, array>
+	 * @return array<mixed>
 	 */
 	private static function query( array $requests, bool $withSlots ): array {
 		global $wpdb;
@@ -135,8 +137,8 @@ class AccessStore {
 	/**
 	 * Returns true if the row may be used to answer a request.
 	 *
-	 * @param array|null $row
-	 * @param array|null $pairRow the row of the pair ({@see Store})
+	 * @param array<mixed>|null $row
+	 * @param array<mixed>|null $pairRow the row of the pair ({@see Store})
 	 *
 	 * @return bool
 	 */

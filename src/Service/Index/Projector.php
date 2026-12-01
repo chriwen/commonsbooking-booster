@@ -150,9 +150,9 @@ class Projector {
 	/**
 	 * Fires {@see self::CHANGED_HOOK} if the projection of a post changed.
 	 *
-	 * @param int        $postId
-	 * @param array|null $old rows before the change
-	 * @param array|null $new rows after the change
+	 * @param int               $postId
+	 * @param array<mixed>|null $old rows before the change
+	 * @param array<mixed>|null $new rows after the change
 	 *
 	 * @return void
 	 */
@@ -174,7 +174,7 @@ class Projector {
 	/**
 	 * Comparable representation of rows, ignoring bookkeeping columns.
 	 *
-	 * @param array|null $data
+	 * @param array<mixed>|null $data
 	 *
 	 * @return string|null
 	 */
@@ -270,6 +270,8 @@ class Projector {
 	 * @param int $postId
 	 *
 	 * @return array|null null if the index is consistent, otherwise an array with 'expected' and 'actual'
+	 *
+	 * @return array<mixed>
 	 */
 	public static function diff( int $postId ): ?array {
 		global $wpdb;
@@ -329,8 +331,8 @@ class Projector {
 	/**
 	 * Writes a row and replaces its relation rows.
 	 *
-	 * @param array $row
-	 * @param array $rel
+	 * @param array<mixed> $row
+	 * @param array<mixed> $rel
 	 *
 	 * @return void
 	 */
@@ -356,10 +358,10 @@ class Projector {
 	 * Item / location matching mirrors the legacy SQL in {@see \CommonsBooking\Repository\Timeframe::getEntityQuery()}:
 	 * a post matches an item if the item is the single item-id OR part of the item-id-list (same for locations).
 	 *
-	 * @param array $row
-	 * @param array $meta
+	 * @param array<mixed> $row
+	 * @param array<mixed> $meta
 	 *
-	 * @return array [row, rel]
+	 * @return array<mixed> [row, rel]
 	 */
 	private static function fillTimeframe( array $row, array $meta ): array {
 		$row['type'] = (int) self::metaValue( $meta, 'type' );
@@ -418,10 +420,10 @@ class Projector {
 	/**
 	 * Fills the row for restrictions. 0 for item / location means "all".
 	 *
-	 * @param array $row
-	 * @param array $meta
+	 * @param array<mixed> $row
+	 * @param array<mixed> $meta
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function fillRestriction( array $row, array $meta ): array {
 		$row['item_id']           = (int) self::metaValue( $meta, RestrictionModel::META_ITEM_ID );
@@ -443,7 +445,7 @@ class Projector {
 	 *
 	 * @param int $postId
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function getMeta( int $postId ): array {
 		$meta = get_post_meta( $postId );
@@ -453,8 +455,8 @@ class Projector {
 	/**
 	 * Returns the first value of a meta key (like get_post_meta( ..., true )).
 	 *
-	 * @param array  $meta
-	 * @param string $key
+	 * @param array<mixed> $meta
+	 * @param string       $key
 	 *
 	 * @return mixed '' if not set
 	 */
@@ -468,9 +470,9 @@ class Projector {
 	/**
 	 * Union of the single id meta (all values, like the legacy SQL join) and the id list meta.
 	 *
-	 * @param array  $meta
-	 * @param string $singleKey
-	 * @param string $listKey
+	 * @param array<mixed> $meta
+	 * @param string       $singleKey
+	 * @param string       $listKey
 	 *
 	 * @return int[] unique, positive, sorted
 	 */
@@ -533,7 +535,7 @@ class Projector {
 	/**
 	 * Same semantics as {@see TimeframeModel::getGridSize()}.
 	 *
-	 * @param array $row
+	 * @param array<mixed> $row
 	 *
 	 * @return int|null
 	 */
@@ -620,7 +622,7 @@ class Projector {
 	/**
 	 * wpdb formats for a row.
 	 *
-	 * @param array $row
+	 * @param array<mixed> $row
 	 *
 	 * @return string[]
 	 */

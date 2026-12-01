@@ -328,6 +328,8 @@ class Booster {
 	 * watermark of the {@see Guard}, reason and time of the last rebuild.
 	 *
 	 * @return array{active: bool, activated_at: int, plugin_version: string, watermark: int, last_rebuild_reason: string, last_rebuild: array{time: int, code: string, args: array}|null}
+	 *
+	 * @return array<mixed>
 	 */
 	public static function getState(): array {
 		$state = get_option( self::STATE_OPTION, [] );
@@ -348,7 +350,7 @@ class Booster {
 	/**
 	 * Merges values into the stored state.
 	 *
-	 * @param array $values
+	 * @param array<mixed> $values
 	 *
 	 * @return void
 	 */

@@ -50,8 +50,8 @@ class Invalidator {
 	 * Called for every changed index row: increases the gen of all pairs the post affects before and after
 	 * the change, so stored rows of these pairs are no longer used, and queues them for recomputation.
 	 *
-	 * @param array|null $old index rows before the change
-	 * @param array|null $new index rows after the change
+	 * @param array<mixed>|null $old index rows before the change
+	 * @param array<mixed>|null $new index rows after the change
 	 *
 	 * @return void
 	 */
@@ -103,7 +103,7 @@ class Invalidator {
 	/**
 	 * Determines the pairs affected by an index row.
 	 *
-	 * @param array $data index row and relation rows
+	 * @param array<mixed> $data index row and relation rows
 	 *
 	 * @return array{0: int[]|null, 1: int[]|null}|null item ids and location ids (null = all), null if the row does not affect the availability
 	 */
@@ -156,7 +156,7 @@ class Invalidator {
 	/**
 	 * Only posts with these statuses are part of the day grid ({@see Day::getTimeframes()}, {@see Day::RESTRICTION_STATUSES}).
 	 *
-	 * @param array $row
+	 * @param array<mixed> $row
 	 *
 	 * @return bool
 	 */
@@ -175,7 +175,7 @@ class Invalidator {
 	 * Changes far in the past or beyond the horizon don't affect stored days.
 	 * Generous margins, timestamps are stored as local time.
 	 *
-	 * @param array $row
+	 * @param array<mixed> $row
 	 *
 	 * @return bool
 	 */

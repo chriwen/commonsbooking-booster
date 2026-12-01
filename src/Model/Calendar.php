@@ -5,6 +5,7 @@ namespace CommonsBooking\Model;
 use CommonsBooking\Plugin;
 use CommonsBooking\Service\Availability\SlotReader;
 use CommonsBooking\Service\Availability\Slots;
+use stdClass;
 
 /**
  * Represents a span of weeks, which is used to display a calendar.
@@ -35,8 +36,10 @@ class Calendar {
 
 	/**
 	 * @var array
+	 *
+	 * TODO seems unused in php-code, always empty list, maybe remove
 	 */
-	protected $types;
+	protected array $types; // @phpstan-ignore missingType.iterableValue
 
 	/**
 	 * The timeframes that are relevant for this calendar, loaded with the first uncached {@see self::getWeeks()}.
@@ -85,7 +88,7 @@ class Calendar {
 	 * @param Day   $endDate
 	 * @param int[] $locations
 	 * @param int[] $items
-	 * @param array $types
+	 * @param array $types // @phpstan-ignore missingType.iterableValue
 	 */
 	public function __construct( Day $startDate, Day $endDate, array $locations = [], array $items = [], array $types = [] ) {
 		// check, that it spans at least two days
@@ -148,7 +151,7 @@ class Calendar {
 	 * @since 2.11.4 Booster: loads the posts only on a cache miss and passes the preloaded restrictions to the weeks.
 	 *               Also active without the booster.
 	 *
-	 * @return array
+	 * @return Week[]
 	 */
 	public function getWeeks(): array {
 		$startDate = strtotime( $this->startDate->getDate() ) + 1;
@@ -203,7 +206,9 @@ class Calendar {
 	 *               \CommonsBooking\Service\Availability\SlotReader}) if possible, otherwise computes them live with
 	 *               {@see self::getAvailabilitySlotsLive()}.
 	 *
-	 * @return array
+	 * TODO add proper type for returning availability slots
+	 *
+	 * @return stdClass[]
 	 * @throws \Exception
 	 */
 	public function getAvailabilitySlots(): array {
@@ -225,7 +230,7 @@ class Calendar {
 	 * @since 2.11.4 Booster: the original calculation of getAvailabilitySlots(), logic unchanged; the slot generation
 	 *               moved to {@see \CommonsBooking\Service\Availability\Slots}, shared with the precomputation.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 * @throws \Exception
 	 */
 	public function getAvailabilitySlotsLive(): array {

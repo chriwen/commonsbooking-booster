@@ -56,7 +56,7 @@ final class DayFacts {
 	private int $flags;
 
 	/**
-	 * @var array untyped slot structure from {@see Day::getGrid()}, empty if created from flags
+	 * @var array<mixed> untyped slot structure from {@see Day::getGrid()}, empty if created from flags
 	 */
 	private array $slots;
 
@@ -69,7 +69,7 @@ final class DayFacts {
 	 * Use the named constructors (computed from slots or restored from stored flags).
 	 *
 	 * @param int          $flags                  bit field of the class constants
-	 * @param array        $slots                  slots of the day (only when computed)
+	 * @param array<mixed> $slots                  slots of the day (only when computed)
 	 * @param WP_Post|null $firstBookableTimeframe timeframe of the first bookable slot
 	 */
 	private function __construct( int $flags, array $slots = [], ?WP_Post $firstBookableTimeframe = null ) {
@@ -96,7 +96,7 @@ final class DayFacts {
 	 * - "repair" is reset by every slot, because the meta value (string) is compared strictly with the type id (int).
 	 * - The current user's role is checked per slot (only relevant for timeframes with allowed user roles).
 	 *
-	 * @param array $grid slots from {@see Day::getGrid()}
+	 * @param array<mixed> $grid slots from {@see Day::getGrid()}
 	 *
 	 * @return self
 	 */
@@ -221,7 +221,7 @@ final class DayFacts {
 	 *
 	 * @param Day $day
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public function toDayArray( Day $day ): array {
 		$hasSlots = $this->hasSlots();

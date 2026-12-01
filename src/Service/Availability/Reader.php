@@ -246,10 +246,10 @@ class Reader {
 	/**
 	 * Facts of a pair with role limited timeframes for the current user's access profile.
 	 *
-	 * @param int      $itemId
-	 * @param int      $locationId
-	 * @param array    $pairRow row of the pair ({@see Store})
-	 * @param string[] $needed dates inside the horizon
+	 * @param int          $itemId
+	 * @param int          $locationId
+	 * @param array<mixed> $pairRow row of the pair ({@see Store})
+	 * @param string[]     $needed dates inside the horizon
 	 *
 	 * @return array<string, DayFacts>|null null if the pair has to be evaluated live
 	 * @throws \Exception

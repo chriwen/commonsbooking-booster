@@ -22,9 +22,9 @@ class Map extends CustomPost {
 	 * @since 2.11.4 Booster: loads items, bookable timeframes of all pairs, terms and preview images in bulk instead of
 	 *               per location / pair, same result. Also active without the booster.
 	 *
-	 * @param $mapItemTerms array of term ids
+	 * @param array<int, int> $mapItemTerms array of term ids
 	 *
-	 * @return array with postIDs as keys for an array with location data relevant for this map
+	 * @return array<int, array<string, mixed>> with postIDs as keys for an array with location data relevant for this map
 	 * @throws Exception
 	 */
 	public function get_locations( array $mapItemTerms ): array {
@@ -225,12 +225,12 @@ class Map extends CustomPost {
 	/**
 	 * recursive clean up of location data entries
 	 *
-	 * @param $value
-	 * @param $linebreak_replacement
+	 * @param string|array<mixed>|null $value
+	 * @param string                   $linebreak_replacement
 	 *
 	 * @return mixed|string|string[]|null
 	 */
-	public static function cleanup_location_data_entry( $value, $linebreak_replacement ) {
+	public static function cleanup_location_data_entry( $value, string $linebreak_replacement ) {
 
 		if ( is_string( $value ) ) {
 			$value = wp_strip_all_tags( $value ); // strip all tags
@@ -250,12 +250,12 @@ class Map extends CustomPost {
 	/**
 	 * clean up the location data
 	 *
-	 * @param $locations
-	 * @param $linebreak_replacement
+	 * @param array<int, array<string, mixed>> $locations
+	 * @param string                           $linebreak_replacement
 	 *
-	 * @return mixed
+	 * @return array<int, array<string, mixed>>
 	 */
-	public static function cleanup_location_data( $locations, $linebreak_replacement ) {
+	public static function cleanup_location_data( array $locations, string $linebreak_replacement ): array {
 		foreach ( $locations as &$location ) {
 			$location = self::cleanup_location_data_entry( $location, $linebreak_replacement );
 		}

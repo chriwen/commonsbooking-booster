@@ -22,24 +22,24 @@ class Week {
 	/**
 	 * Day in the year to start the week from (0-365)
 	 *
-	 * @var int
+	 * @var int|string
 	 */
-	protected $dayOfYear;
+	protected string|int $dayOfYear;
 
 	/**
-	 * @var array
+	 * @var array<int, int|\WP_Post>
 	 */
-	protected $locations;
+	protected array $locations;
 
 	/**
-	 * @var array
+	 * @var array<int, int|\WP_Post>
 	 */
-	protected $items;
+	protected array $items;
 
 	/**
-	 * @var array
+	 * @var array<int, int>
 	 */
-	protected $types;
+	protected array $types;
 
 	/**
 	 * @var Timeframe[]
@@ -61,15 +61,15 @@ class Week {
 	 * @since 2.11.4 Booster: optional $possibleRestrictions, passed to the days (see Day::__construct()). Also active
 	 *               without the booster.
 	 *
-	 * @param $year
-	 * @param $dayOfYear
-	 * @param array              $locations
-	 * @param array              $items
-	 * @param array              $types
-	 * @param Timeframe[]        $possibleTimeframes Timeframes that might be relevant for this week, need to be filtered.
-	 * @param Restriction[]|null $possibleRestrictions Restrictions that might be relevant for this week, null = days query them themselves.
+	 * @param int|string|null          $year
+	 * @param int|string               $dayOfYear
+	 * @param array<int, int|\WP_Post> $locations
+	 * @param array<int, int|\WP_Post> $items
+	 * @param array<int, int>          $types
+	 * @param Timeframe[]              $possibleTimeframes Timeframes that might be relevant for this week, need to be filtered.
+	 * @param Restriction[]|null       $possibleRestrictions Restrictions that might be relevant for this week, null = days query them themselves.
 	 */
-	public function __construct( $year, $dayOfYear, array $locations = [], array $items = [], array $types = [], array $possibleTimeframes = [], ?array $possibleRestrictions = null ) {
+	public function __construct( int|string|null $year, int|string $dayOfYear, array $locations = [], array $items = [], array $types = [], array $possibleTimeframes = [], ?array $possibleRestrictions = null ) {
 		$this->restrictions = $possibleRestrictions;
 		if ( $year === null ) {
 			$year = date( 'Y' );
@@ -92,10 +92,10 @@ class Week {
 	 *
 	 * @since 2.11.4 Booster: passes the preloaded restrictions to the days. Also active without the booster.
 	 *
-	 * @return array
+	 * @return Day[]
 	 * @throws Exception
 	 */
-	public function getDays() {
+	public function getDays(): array {
 		$customId = md5(
 			$this->year .
 			$this->dayOfYear .

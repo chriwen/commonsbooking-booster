@@ -226,11 +226,11 @@ class AssignedTimeframes {
 	/**
 	 * Prints one collapsible group (current, future, expired) with its entries.
 	 *
-	 * @param string $group one of the Repository::GROUP_* constants
-	 * @param string $title
-	 * @param array  $entries
-	 * @param string $entity
-	 * @param bool   $open
+	 * @param string       $group one of the Repository::GROUP_* constants
+	 * @param string       $title
+	 * @param array<mixed> $entries
+	 * @param string       $entity
+	 * @param bool         $open
 	 *
 	 * @return void
 	 */
@@ -305,7 +305,7 @@ class AssignedTimeframes {
 	/**
 	 * Visual variant of the entry: bookable, holiday, blocked, breakdown, notice.
 	 *
-	 * @param array $entry
+	 * @param array<mixed> $entry
 	 *
 	 * @return array{0: string, 1: string} css modifier and dashicon
 	 */
@@ -328,8 +328,8 @@ class AssignedTimeframes {
 	/**
 	 * Prints one timeframe or restriction with type, period, times, status and link to edit it.
 	 *
-	 * @param array  $entry
-	 * @param string $entity
+	 * @param array<mixed> $entry
+	 * @param string       $entity
 	 *
 	 * @return void
 	 */
@@ -380,7 +380,7 @@ class AssignedTimeframes {
 	/**
 	 * Label of the status of an entry (restriction state or post status).
 	 *
-	 * @param array $entry
+	 * @param array<mixed> $entry
 	 *
 	 * @return string
 	 */
@@ -402,8 +402,8 @@ class AssignedTimeframes {
 	/**
 	 * Explains why an entry has no effect on this item or location, empty string if it has.
 	 *
-	 * @param array  $entry
-	 * @param string $entity
+	 * @param array<mixed> $entry
+	 * @param string       $entity
 	 *
 	 * @return string
 	 */
@@ -427,7 +427,7 @@ class AssignedTimeframes {
 	/**
 	 * Label of the repetition of a timeframe, "–" if not set.
 	 *
-	 * @param array $entry
+	 * @param array<mixed> $entry
 	 *
 	 * @return string
 	 */
@@ -481,7 +481,7 @@ class AssignedTimeframes {
 	/**
 	 * Label of the booking grid: full day, slot with times or hourly.
 	 *
-	 * @param array $entry
+	 * @param array<mixed> $entry
 	 *
 	 * @return string
 	 */
@@ -502,8 +502,8 @@ class AssignedTimeframes {
 	 * Describes the assignment of items or locations, e.g. "all (37)", "Category: Cargo bikes (5)" or names.
 	 * Also used in the column of the timeframe list.
 	 *
-	 * @param array  $assignment see {@see Repository::assignment()}
-	 * @param string $taxonomy
+	 * @param array<mixed> $assignment see {@see Repository::assignment()}
+	 * @param string       $taxonomy
 	 *
 	 * @return string HTML
 	 */
