@@ -1,0 +1,59 @@
+/* Booster settings page and dashboard card (src/Service/Booster/SettingsView.php), moved from inline styles. */
+
+/* Dashboard: columns and card */
+.cb_welcome-panel .cb-dashboard-four-columns { display: flex; flex-wrap: nowrap; }
+.cb_welcome-panel .cb-dashboard-four-columns > .cb_welcome-panel-column { float: none; box-sizing: border-box; flex: 1 1 0; width: auto; min-width: 0; padding-right: 24px; overflow-wrap: break-word; }
+.cb_welcome-panel .cb-dashboard-four-columns > .cb_welcome-panel-column:first-child { width: auto; }
+.cb_welcome-panel .cb-dashboard-four-columns > .cb_welcome-panel-column:nth-child(3) { flex-grow: 0.7; }
+.cb_welcome-panel .cb-dashboard-four-columns > .cb_welcome-panel-column:nth-child(4) { flex-grow: 1.3; padding-right: 0; }
+.cb-booster-card { margin: 0.8em 0 1.5em; padding: 12px 14px; border: 1px solid #dcdcde; border-left: 4px solid #a7aaad; border-radius: 4px; background: #fff; max-width: 420px; }
+.cb-booster-card-ok { border-left-color: #2e9e4f; }
+.cb-booster-card-warning { border-left-color: #dba617; }
+.cb-booster-card-error { border-left-color: #d63638; }
+.cb_welcome-panel .cb-booster-card p { margin: 0 0 8px; }
+.cb_welcome-panel .cb-booster-card p.cb-booster-card-head { display: flex; align-items: center; gap: 8px; color: #1d2327; }
+.cb-booster-card-new { margin-left: 4px; padding: 1px 7px; border-radius: 9px; background: #67b32a; color: #fff; font-size: 11px; font-weight: 600; text-transform: uppercase; vertical-align: middle; }
+.cb-booster-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #a7aaad; }
+.cb-booster-card-ok .cb-booster-dot { background: #2e9e4f; box-shadow: 0 0 0 3px #d1f0d8; }
+.cb-booster-card-warning .cb-booster-dot { background: #dba617; box-shadow: 0 0 0 3px #fcf0c4; }
+.cb-booster-card-error .cb-booster-dot { background: #d63638; box-shadow: 0 0 0 3px #f9d6d6; }
+.cb_welcome-panel .cb-booster-card p.cb-booster-card-note { margin-left: 18px; font-size: 12px; }
+.cb-booster-card-figures { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.cb-booster-card-figure { flex: 1 1 110px; padding: 6px 8px; background: #f6f7f7; border-radius: 4px; line-height: 1.4; }
+.cb-booster-card-figure b { display: block; font-size: 16px; white-space: nowrap; }
+.cb-booster-card-figure span { color: #50575e; font-size: 12px; }
+.cb-booster-card .button { height: auto; max-width: 100%; white-space: normal; line-height: 1.4; padding-top: 4px; padding-bottom: 4px; }
+.cb-booster-card-figure-open b { color: #996800; }
+.cb-booster-card-progress { height: 8px; margin: 0 0 10px; background: #e5e5e5; border-radius: 4px; overflow: hidden; }
+.cb-booster-card-progress span { display: block; height: 100%; background: #dba617; }
+.cb_welcome-panel .cb-booster-card p.cb-booster-card-updated { margin-top: -4px; color: #50575e; font-size: 12px; }
+.cb-booster-card-link { font-weight: 600; text-decoration: none; }
+
+/* Status area on the advanced settings page */
+.cb-booster-status h4 { margin: 1.6em 0 .3em; }
+.cb-booster-badge { display: inline-block; padding: 3px 10px; border-radius: 10px; font-weight: 600; }
+.cb-booster-badge-ok { background: #d1f0d8; color: #0a5c1f; }
+.cb-booster-badge-warning { background: #fcf0c4; color: #6b4d00; }
+.cb-booster-badge-error { background: #f9d6d6; color: #8a1414; }
+.cb-booster-badge-off { background: #e5e5e5; color: #3c434a; }
+.cb-booster-findings { margin: .2em 0 1em 1.2em; list-style: disc; }
+.cb-booster-findings .cb-booster-error { color: #8a1414; }
+.cb-booster-bar-row { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+.cb-booster-bar-label { width: 170px; }
+.cb-booster-bar { flex: 0 0 260px; height: 12px; background: #e5e5e5; border-radius: 6px; overflow: hidden; }
+.cb-booster-bar-fill { display: block; height: 100%; }
+.cb-booster-bar-fill.cb-booster-ok { background: #2e9e4f; }
+.cb-booster-bar-fill.cb-booster-warning { background: #dba617; }
+.cb-booster-kv { margin: .4em 0; border-collapse: collapse; }
+.cb-booster-kv th { text-align: left; font-weight: normal; color: #50575e; padding: 2px 16px 2px 0; }
+.cb-booster-kv td { padding: 2px 0; }
+.cb-booster-table { max-width: 900px; margin-top: .4em; }
+.cb-booster-table td, .cb-booster-table th { padding: 4px 8px; }
+.cb-booster-icon-ok { color: #2e9e4f; }
+.cb-booster-icon-pending { color: #996800; }
+.cb-booster-icon-mismatch { color: #b32d2e; }
+.cb-booster-actions { margin-top: 1.2em; }
+.cb-booster-setup { margin: .8em 0 1.2em; padding: 10px 14px; border-left: 4px solid #dba617; background: #fff; max-width: 760px; }
+.cb-booster-setup p { margin: .5em 0; }
+.cb-booster-setup-status { margin-left: 8px; }
+.cb-booster-setup-tech { font-size: 12px; }

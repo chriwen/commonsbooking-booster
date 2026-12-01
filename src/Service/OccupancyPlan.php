@@ -79,7 +79,7 @@ class OccupancyPlan {
 	private int $endTs;
 
 	/**
-	 * @var array<int, array>
+	 * @var array<int, array<mixed>>
 	 */
 	private array $posts = [];
 
@@ -92,7 +92,7 @@ class OccupancyPlan {
 	 * @param bool       $withCanceled include canceled bookings
 	 * @param int[]|null $onlyRows item ids to show (e.g. of a category), null = all
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function build( int $locationId, string $from, string $to, bool $withCanceled = false, ?array $onlyRows = null ): array {
 		$plan = new self( $from, $to );
@@ -109,7 +109,7 @@ class OccupancyPlan {
 	 * @param bool       $withCanceled
 	 * @param int[]|null $onlyRows location ids to show, null = all
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function buildForItem( int $itemId, string $from, string $to, bool $withCanceled = false, ?array $onlyRows = null ): array {
 		$plan = new self( $from, $to );
@@ -127,6 +127,8 @@ class OccupancyPlan {
 	 * @param int|null $rowId only this row (item id in the location view, location id in the item view)
 	 *
 	 * @return array{date: string, rows: array}
+	 *
+	 * @return array<mixed>
 	 */
 	public static function explainDay( string $view, int $id, string $date, ?int $rowId = null ): array {
 		[ $date ] = self::normalizeRange( $date, $date );
@@ -233,15 +235,16 @@ class OccupancyPlan {
 	public static function activeIds(): array {
 		$timeframes = TimeframeRepository::getInRange(
 			(int) strtotime( current_time( 'Y-m-d' ) ),
-			null,
+			// 0 = no upper limit (formerly null; 2.11.4 types the parameter as int, queryPosts() treats 0 like null).
+			0,
 			[],
 			[],
 			[ TimeframeCPT::BOOKABLE_ID ],
 			true,
 			[ 'publish' ]
 		);
-		$locations  = [];
-		$items      = [];
+		$locations = [];
+		$items     = [];
 		foreach ( $timeframes as $timeframe ) {
 			$timeframeLocations = array_filter( array_map( 'intval', $timeframe->getLocationIDs() ), fn( $id ) => get_post_status( $id ) === 'publish' );
 			$timeframeItems     = array_filter( array_map( 'intval', $timeframe->getItemIDs() ), fn( $id ) => get_post_status( $id ) === 'publish' );
@@ -315,7 +318,7 @@ class OccupancyPlan {
 	 * @param int[]|null $onlyRows
 	 * @param bool       $hoist move blocks that affect every row to the station row
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private function buildFor( string $view, int $id, bool $withCanceled, ?array $onlyRows, bool $hoist ): array {
 		$isItemView = $view === self::VIEW_ITEM;
@@ -419,7 +422,7 @@ class OccupancyPlan {
 	 * @param \WP_Post       $rowPost item (location view) or location (item view)
 	 * @param BookingModel[] $bookings
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private function buildRow( int $locationId, int $itemId, \WP_Post $rowPost, array $bookings ): array {
 		$segments  = [];
@@ -486,7 +489,7 @@ class OccupancyPlan {
 	 * or overlapping a block that cannot be overbooked (repair timeframe, active total breakdown).
 	 * Only days inside the range are checked. The messages are stored with the booking post.
 	 *
-	 * @param array $segments segments of one row
+	 * @param array<mixed> $segments segments of one row
 	 *
 	 * @return int number of bookings with conflicts
 	 */
@@ -646,7 +649,7 @@ class OccupancyPlan {
 	 * @param bool   $clipStart
 	 * @param bool   $clipEnd
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private function segment( string $kind, int $postId, int $from, int $to, string $label, string $state, ?bool $clipStart = null, ?bool $clipEnd = null ): array {
 		return [
@@ -667,9 +670,9 @@ class OccupancyPlan {
 	 * Moves blocks (holidays, repair, restrictions) that occur identically in every row to the station row.
 	 * Needs at least two rows, otherwise there is nothing to save.
 	 *
-	 * @param array $rows
+	 * @param array<mixed> $rows
 	 *
-	 * @return array station segments
+	 * @return array<mixed> station segments
 	 */
 	private function extractStationSegments( array &$rows ): array {
 		if ( count( $rows ) < 2 ) {
@@ -702,7 +705,7 @@ class OccupancyPlan {
 	 * in the first lane where it fits.
 	 * Bookable segments stay in lane 0 and are drawn behind all lanes.
 	 *
-	 * @param array $segments
+	 * @param array<mixed> $segments
 	 *
 	 * @return int number of lanes (at least 1)
 	 */

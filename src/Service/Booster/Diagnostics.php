@@ -18,6 +18,8 @@ use CommonsBooking\Service\Index\Verifier;
  *
  * Writes only two non-autoloaded options: the activity log (once per request with index changes) and the
  * results of the checks (once per check run).
+ *
+ * Booster off: not loaded (no hooks, no cron, no queries). Downgrade: its two options are prefixed and removed by `booster purge`.
  */
 class Diagnostics {
 
@@ -36,7 +38,7 @@ class Diagnostics {
 	/**
 	 * Events of this request, written on shutdown.
 	 *
-	 * @var array<int, array>
+	 * @var array<int, array<mixed>>
 	 */
 	private static array $pending = [];
 
@@ -59,9 +61,9 @@ class Diagnostics {
 	/**
 	 * Records an index change (rows of a post were created, changed or removed).
 	 *
-	 * @param array|null $old
-	 * @param array|null $new
-	 * @param int|null   $postId
+	 * @param array<mixed>|null $old
+	 * @param array<mixed>|null $new
+	 * @param int|null          $postId
 	 *
 	 * @return void
 	 */
@@ -108,6 +110,8 @@ class Diagnostics {
 	}
 
 	/**
+	 * Log of the last index changes (newest first), shown on the settings page.
+	 *
 	 * @return array<int, array{time: int, post_id: int, post_type: string, action: string, old_status: string, new_status: string, source: string}>
 	 */
 	public static function getActivity(): array {
@@ -119,8 +123,8 @@ class Diagnostics {
 	/**
 	 * Stores the result of a check run.
 	 *
-	 * @param string $name guard_deep|index_verify|availability_verify|availability_refresh
-	 * @param array  $result
+	 * @param string       $name guard_deep|index_verify|availability_verify|availability_refresh
+	 * @param array<mixed> $result
 	 *
 	 * @return void
 	 */
@@ -132,7 +136,9 @@ class Diagnostics {
 	}
 
 	/**
-	 * @return array<string, array>
+	 * Last run and result of every check (guard, verifications), shown on the settings page.
+	 *
+	 * @return array<mixed>
 	 */
 	public static function getChecks(): array {
 		$checks = get_option( self::CHECKS_OPTION, [] );
@@ -145,6 +151,8 @@ class Diagnostics {
 	 * availability sample. Differences are repaired.
 	 *
 	 * @return array{rebuild: ?string, deep: array, index: array, availability: array}
+	 *
+	 * @return array<mixed>
 	 */
 	public static function runAllChecks(): array {
 		$result = [
@@ -189,7 +197,7 @@ class Diagnostics {
 		global $wpdb;
 		$table      = IndexSchema::table();
 		$postTypes  = Projector::getPostTypes();
-		$typeMarker = implode( ',', array_fill( 0, count( $postTypes ), '%s' ) );
+		$typeMarker = \CommonsBooking\Repository\Index::placeholders( $postTypes );
 
 		$types = array_fill_keys(
 			$postTypes,
@@ -198,7 +206,7 @@ class Diagnostics {
 				'index' => 0,
 			]
 		);
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQL.NotPrepared -- only table names are interpolated; the IN list consists of placeholders filled by prepare()
 		$posts = $wpdb->get_results(
 			$wpdb->prepare( "SELECT post_type, COUNT(*) AS n, MAX(post_modified_gmt) AS newest FROM {$wpdb->posts} WHERE post_type IN ($typeMarker) AND post_status <> 'auto-draft' GROUP BY post_type", $postTypes ),
 			ARRAY_A
@@ -240,9 +248,9 @@ class Diagnostics {
 		$table = IndexSchema::table();
 
 		// cancellations do not update the modification date (direct SQL), they store a cancellation time
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- only table names are interpolated, all values are passed through prepare()
 		$byModified = $wpdb->get_col(
-			$wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'cb_booking' AND post_status <> 'auto-draft' ORDER BY post_modified_gmt DESC, ID DESC LIMIT %d", $limit )
+			$wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_status <> 'auto-draft' ORDER BY post_modified_gmt DESC, ID DESC LIMIT %d", \CommonsBooking\Wordpress\CustomPostType\Booking::$postType, $limit )
 		);
 		$byCancel   = $wpdb->get_col(
 			$wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'cancellation_time' ORDER BY CAST(meta_value AS UNSIGNED) DESC LIMIT %d", $limit )
@@ -270,8 +278,8 @@ class Diagnostics {
 				// stored as local time "timestamp" (current_time( 'timestamp' ))
 				$changed = max( $changed, $cancelled - (int) ( (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) );
 			}
-			$itemId     = (int) ( $row['item_id'] ?: get_post_meta( $id, 'item-id', true ) );
-			$locationId = (int) ( $row['location_id'] ?: get_post_meta( $id, 'location-id', true ) );
+			$itemId     = (int) ( $row['item_id'] ?: get_post_meta( $id, \CommonsBooking\Model\Timeframe::META_ITEM_ID, true ) );
+			$locationId = (int) ( $row['location_id'] ?: get_post_meta( $id, \CommonsBooking\Model\Timeframe::META_LOCATION_ID, true ) );
 			$start      = $row['start_ts'] !== null ? (int) $row['start_ts'] : (int) get_post_meta( $id, 'repetition-start', true );
 			$end        = $row['end_ts'] !== null ? (int) $row['end_ts'] : (int) get_post_meta( $id, 'repetition-end', true );
 
@@ -295,14 +303,14 @@ class Diagnostics {
 	/**
 	 * Current state of a post from the activity log: does the index still match WordPress?
 	 *
-	 * @param array $event
+	 * @param array<mixed> $event
 	 *
 	 * @return string ok|pending|mismatch
 	 */
 	public static function getEventState( array $event ): string {
 		global $wpdb;
 		$post = get_post( (int) $event['post_id'] );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names are interpolated, all values are passed through prepare()
 		$indexStatus = IndexSchema::isInstalled() ? $wpdb->get_var( $wpdb->prepare( 'SELECT post_status FROM ' . IndexSchema::table() . ' WHERE post_id = %d', (int) $event['post_id'] ) ) : null;
 
 		if ( ! $post || $post->post_status === 'auto-draft' ) {
@@ -313,6 +321,9 @@ class Diagnostics {
 	}
 
 	/**
+	 * Compares the post status in WordPress with the status in the index. A difference within the grace
+	 * period of the guard is reported as "pending" (the change may still be processed), later as "mismatch".
+	 *
 	 * @param string      $status status in WordPress
 	 * @param string|null $indexStatus status in the index, null = no row
 	 * @param int         $changed time of the last change
@@ -459,6 +470,8 @@ class Diagnostics {
 	}
 
 	/**
+	 * Plural label of a post type for display, the post type itself if it is not registered.
+	 *
 	 * @param string $postType
 	 *
 	 * @return string

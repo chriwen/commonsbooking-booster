@@ -10,6 +10,9 @@ use CommonsBooking\Wordpress\CustomPostType\Timeframe;
 /**
  * Metabox "Assigned timeframes" on the edit page of items and locations: which timeframes and restrictions control them.
  *
+ * Active with and without the booster (read-only display, part of the booster update).
+ * Downgrade: writes nothing; an older version simply does not show the box.
+ *
  * @see design/zugeordnete-zeitrahmen.md
  */
 class AssignedTimeframes {
@@ -46,6 +49,8 @@ class AssignedTimeframes {
 	}
 
 	/**
+	 * Registers the meta box and moves it to the top of the "normal / high" boxes of the edit screen.
+	 *
 	 * @param string   $postType
 	 * @param string   $title
 	 * @param callable $callback
@@ -93,7 +98,6 @@ class AssignedTimeframes {
 		$entity = $post->post_type === Item::$postType ? 'item' : 'location';
 		$result = $entity === 'item' ? Repository::forItem( $post->ID ) : Repository::forLocation( $post->ID );
 
-		echo self::styles(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static CSS
 		echo '<div class="cb-assigned-timeframes">';
 		echo '<p class="cb-at-intro"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span>' . esc_html( self::introText( $entity ) ) . '</p>';
 		self::renderSummary( $entity, $post->ID, $result['counterparts'] );
@@ -127,7 +131,6 @@ class AssignedTimeframes {
 
 		$result = Repository::forTimeframe( new \CommonsBooking\Model\Timeframe( $post ) );
 
-		echo self::styles(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static CSS
 		echo '<div class="cb-assigned-timeframes">';
 		echo '<p class="cb-at-intro"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span>' . esc_html__( 'Other timeframes that contain settings for the same combination of item and location, i.e. share at least one item and one location with this timeframe. They can be bookable timeframes, holidays or repairs, whatever their status. ⚠ marks entries that are not published.', 'commonsbooking' ) . '</p>';
 
@@ -221,11 +224,13 @@ class AssignedTimeframes {
 	}
 
 	/**
-	 * @param string $group one of the Repository::GROUP_* constants
-	 * @param string $title
-	 * @param array  $entries
-	 * @param string $entity
-	 * @param bool   $open
+	 * Prints one collapsible group (current, future, expired) with its entries.
+	 *
+	 * @param string       $group one of the Repository::GROUP_* constants
+	 * @param string       $title
+	 * @param array<mixed> $entries
+	 * @param string       $entity
+	 * @param bool         $open
 	 *
 	 * @return void
 	 */
@@ -300,7 +305,7 @@ class AssignedTimeframes {
 	/**
 	 * Visual variant of the entry: bookable, holiday, blocked, breakdown, notice.
 	 *
-	 * @param array $entry
+	 * @param array<mixed> $entry
 	 *
 	 * @return array{0: string, 1: string} css modifier and dashicon
 	 */
@@ -321,8 +326,10 @@ class AssignedTimeframes {
 	}
 
 	/**
-	 * @param array  $entry
-	 * @param string $entity
+	 * Prints one timeframe or restriction with type, period, times, status and link to edit it.
+	 *
+	 * @param array<mixed> $entry
+	 * @param string       $entity
 	 *
 	 * @return void
 	 */
@@ -371,7 +378,9 @@ class AssignedTimeframes {
 	}
 
 	/**
-	 * @param array $entry
+	 * Label of the status of an entry (restriction state or post status).
+	 *
+	 * @param array<mixed> $entry
 	 *
 	 * @return string
 	 */
@@ -391,8 +400,10 @@ class AssignedTimeframes {
 	}
 
 	/**
-	 * @param array  $entry
-	 * @param string $entity
+	 * Explains why an entry has no effect on this item or location, empty string if it has.
+	 *
+	 * @param array<mixed> $entry
+	 * @param string       $entity
 	 *
 	 * @return string
 	 */
@@ -414,7 +425,9 @@ class AssignedTimeframes {
 	}
 
 	/**
-	 * @param array $entry
+	 * Label of the repetition of a timeframe, "–" if not set.
+	 *
+	 * @param array<mixed> $entry
 	 *
 	 * @return string
 	 */
@@ -443,6 +456,8 @@ class AssignedTimeframes {
 	}
 
 	/**
+	 * Short labels of the selected weekdays ("every day" if all are selected).
+	 *
 	 * @param int[] $weekdays 1 = Monday … 7 = Sunday
 	 *
 	 * @return string
@@ -464,7 +479,9 @@ class AssignedTimeframes {
 	}
 
 	/**
-	 * @param array $entry
+	 * Label of the booking grid: full day, slot with times or hourly.
+	 *
+	 * @param array<mixed> $entry
 	 *
 	 * @return string
 	 */
@@ -485,8 +502,8 @@ class AssignedTimeframes {
 	 * Describes the assignment of items or locations, e.g. "all (37)", "Category: Cargo bikes (5)" or names.
 	 * Also used in the column of the timeframe list.
 	 *
-	 * @param array  $assignment see {@see Repository::assignment()}
-	 * @param string $taxonomy
+	 * @param array<mixed> $assignment see {@see Repository::assignment()}
+	 * @param string       $taxonomy
 	 *
 	 * @return string HTML
 	 */
@@ -538,55 +555,5 @@ class AssignedTimeframes {
 		}
 
 		return $names ? implode( ', ', $names ) : '–';
-	}
-
-	/**
-	 * @return string
-	 */
-	private static function styles(): string {
-		// WordPress admin colors (notice / status colors of the core admin styles)
-		return '<style>
-			.cb-assigned-timeframes { --cb-at-border: #dcdcde; --cb-at-muted: #646970; }
-			.cb-assigned-timeframes .dashicons { font-size: 16px; width: 16px; height: 16px; vertical-align: text-bottom; }
-			.cb-assigned-timeframes .cb-at-intro { display: flex; gap: 6px; color: var(--cb-at-muted); margin: 4px 0 12px; }
-			.cb-assigned-timeframes .cb-at-intro .dashicons { flex: none; margin-top: 2px; }
-			.cb-assigned-timeframes .cb-at-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 12px; margin-bottom: 12px; background: #f6f7f7; border: 1px solid var(--cb-at-border); border-radius: 4px; }
-			.cb-assigned-timeframes .cb-at-bookable .dashicons { color: #2271b1; margin-right: 4px; }
-			.cb-assigned-timeframes .cb-at-toolbar .button .dashicons { margin: 0 4px 0 -2px; vertical-align: middle; }
-			.cb-assigned-timeframes .cb-at-group { margin: 0 0 12px; }
-			.cb-assigned-timeframes .cb-at-group > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 0; font-weight: 600; font-size: 13px; list-style: none; }
-			.cb-assigned-timeframes .cb-at-group > summary::-webkit-details-marker { display: none; }
-			.cb-assigned-timeframes .cb-at-group > summary::after { content: "\f140"; font-family: dashicons; color: var(--cb-at-muted); }
-			.cb-assigned-timeframes .cb-at-group[open] > summary::after { content: "\f142"; }
-			.cb-assigned-timeframes .cb-at-dot { width: 10px; height: 10px; border-radius: 50%; background: #00a32a; }
-			.cb-assigned-timeframes .cb-at-group--future .cb-at-dot { background: #2271b1; }
-			.cb-assigned-timeframes .cb-at-group--expired .cb-at-dot { background: #a7aaad; }
-			.cb-assigned-timeframes .cb-at-count { min-width: 18px; padding: 0 6px; border-radius: 9px; background: #f0f0f1; color: #50575e; font-size: 11px; line-height: 18px; text-align: center; }
-			.cb-assigned-timeframes .cb-at-scroll { overflow-x: auto; border: 1px solid var(--cb-at-border); border-radius: 4px; }
-			.cb-assigned-timeframes .cb-at-table { width: 100%; min-width: 900px; table-layout: fixed; border-collapse: collapse; background: #fff; }
-			.cb-assigned-timeframes .cb-at-table th { text-align: left; padding: 6px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--cb-at-muted); background: #f6f7f7; border-bottom: 1px solid var(--cb-at-border); overflow-wrap: break-word; hyphens: auto; }
-			.cb-assigned-timeframes .cb-at-table td { padding: 8px 10px; vertical-align: top; border-bottom: 1px solid #f0f0f1; overflow-wrap: break-word; hyphens: auto; }
-			.cb-assigned-timeframes .cb-at-table tbody tr:last-child td { border-bottom: 0; }
-			.cb-assigned-timeframes .cb-at-table tbody tr:hover td { background: #f6f7f7; }
-			.cb-assigned-timeframes .cb-at-entry { --cb-at-accent: #2271b1; --cb-at-tint: #f0f6fc; --cb-at-ink: #135e96; }
-			.cb-assigned-timeframes .cb-at-entry > td:first-child { box-shadow: inset 4px 0 0 var(--cb-at-accent); padding-left: 14px; }
-			.cb-assigned-timeframes .cb-at-entry--bookable { --cb-at-accent: #00a32a; --cb-at-tint: #edfaef; --cb-at-ink: #007017; }
-			.cb-assigned-timeframes .cb-at-entry--holiday { --cb-at-accent: #dba617; --cb-at-tint: #fcf9e8; --cb-at-ink: #8a6d00; }
-			.cb-assigned-timeframes .cb-at-entry--blocked, .cb-assigned-timeframes .cb-at-entry--breakdown { --cb-at-accent: #d63638; --cb-at-tint: #fcf0f1; --cb-at-ink: #b32d2e; }
-			.cb-assigned-timeframes .cb-at-entry--notice { --cb-at-accent: #72aee6; --cb-at-tint: #f0f6fc; --cb-at-ink: #135e96; }
-			.cb-assigned-timeframes .cb-at-entry--inactive { --cb-at-accent: #c3c4c7; }
-			.cb-assigned-timeframes .cb-at-entry--inactive td { color: #787c82; }
-			.cb-assigned-timeframes .cb-at-entry--inactive .cb-at-badge { filter: grayscale(1); opacity: .8; }
-			.cb-assigned-timeframes .cb-at-badge { display: inline-flex; align-items: center; max-width: 100%; box-sizing: border-box; gap: 4px; padding: 2px 8px; border-radius: 3px; background: var(--cb-at-tint); color: var(--cb-at-ink); font-size: 12px; font-weight: 500; }
-			.cb-assigned-timeframes .cb-at-badge .dashicons { flex: none; }
-			.cb-assigned-timeframes .cb-at-title { font-weight: 600; }
-			.cb-assigned-timeframes .cb-at-pill { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border-radius: 10px; font-size: 11px; line-height: 18px; background: #f0f0f1; color: #50575e; }
-			.cb-assigned-timeframes .cb-at-pill--ok { background: #edfaef; color: #007017; }
-			.cb-assigned-timeframes .cb-at-pill .dashicons { font-size: 12px; width: 12px; height: 12px; vertical-align: middle; }
-			.cb-assigned-timeframes .cb-at-applies { font-weight: 600; }
-			.cb-assigned-timeframes .cb-at-warning { margin-top: 4px; color: #8a6d00; font-size: 12px; }
-			.cb-assigned-timeframes .cb-at-hint { margin-top: 4px; color: var(--cb-at-muted); font-style: italic; font-size: 12px; }
-			.cb-assigned-timeframes .cb-at-empty { margin: 0 0 4px 18px; color: var(--cb-at-muted); }
-		</style>';
 	}
 }

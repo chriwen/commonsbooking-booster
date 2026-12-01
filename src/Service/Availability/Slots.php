@@ -20,6 +20,10 @@ use WP_Post;
  *           location / item id 0 = timeframe has no location / item (empty string in the API)
  *   per day: uint8 number of slots S, then S × (uint32 start offset, uint32 end offset, uint16 timeframe index)
  *           offsets in seconds from strtotime( date ), the same base as {@see \CommonsBooking\Model\Day::getGrid()}
+ *
+ * Also used while the booster is off: the live API calculation uses {@see self::bookableSlots()} and
+ * {@see self::toApiSlot()} (refactoring of the original code, same results). Downgrade: the packed format only
+ * lives in the booster tables.
  */
 class Slots {
 
@@ -27,7 +31,7 @@ class Slots {
 	 * Returns the slots of a day grid whose most important timeframe is a bookable timeframe.
 	 * Same condition as the API always used: the timeframe type decides, nothing else.
 	 *
-	 * @param array $grid slots from {@see \CommonsBooking\Model\Day::getGrid()}
+	 * @param array<mixed> $grid slots from {@see \CommonsBooking\Model\Day::getGrid()}
 	 *
 	 * @return array<int, array{start: int, end: int, timeframe: WP_Post}>
 	 */
@@ -112,7 +116,7 @@ class Slots {
 	/**
 	 * Packs the bookable slots of consecutive days.
 	 *
-	 * @param array<int, array{date: string, slots: array}> $days in date order, slots from {@see self::bookableSlots()}
+	 * @param array<int, array{date: string, slots: array<mixed>}> $days in date order, slots from {@see self::bookableSlots()}
 	 *
 	 * @return string
 	 * @throws \Exception

@@ -33,7 +33,7 @@ class Filters {
 	public array $locationCategories = [];
 
 	/**
-	 * @param array $request usually $_GET
+	 * @param array<mixed> $request usually $_GET
 	 *
 	 * @return self
 	 */
@@ -134,6 +134,12 @@ class Filters {
 		return null;
 	}
 
+	/**
+	 * @param mixed  $value   raw request value
+	 * @param string $default
+	 *
+	 * @return string
+	 */
 	private static function date( $value, string $default ): string {
 		$value = is_string( $value ) ? $value : '';
 		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) && strtotime( $value ) !== false && date( 'Y-m-d', strtotime( $value ) ) === $value ) {
@@ -143,6 +149,13 @@ class Filters {
 		return $default;
 	}
 
+	/**
+	 * @param mixed        $value   raw request value
+	 * @param array<mixed> $allowed
+	 * @param string       $default
+	 *
+	 * @return string
+	 */
 	private static function enum( $value, array $allowed, string $default ): string {
 		return is_string( $value ) && in_array( $value, $allowed, true ) ? $value : $default;
 	}

@@ -18,6 +18,9 @@ use WP_CLI;
  *     wp commonsbooking booster check --deep
  *     wp commonsbooking booster disable
  *     wp commonsbooking booster purge --yes
+ *
+ * Always registered (so the booster can be switched on via WP-CLI). Downgrade: `purge` removes tables, options
+ * and cron jobs of the booster.
  */
 class Cli {
 
@@ -25,6 +28,8 @@ class Cli {
 	 * Shows whether the booster is switched on and in use, followed by the findings of the health check (stale rows,
 	 * overdue cron events, ...) as on the settings page.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand status
 	 */
 	public function status( $args, $assocArgs ): void {
@@ -69,6 +74,8 @@ class Cli {
 	 * [--now]
 	 * : Build index and availability synchronously.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand enable
 	 */
 	public function enable( $args, $assocArgs ): void {
@@ -85,6 +92,8 @@ class Cli {
 	 * Switches the booster off. All reads use the original queries again, the cron jobs stop.
 	 * The tables stay until `purge`.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand disable
 	 */
 	public function disable( $args, $assocArgs ): void {
@@ -96,6 +105,8 @@ class Cli {
 	/**
 	 * Rebuilds index and availability synchronously.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand rebuild
 	 */
 	public function rebuild( $args, $assocArgs ): void {
@@ -118,6 +129,8 @@ class Cli {
 	 * [--dry-run]
 	 * : Only report differences found by --deep, do not repair.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand check
 	 */
 	public function check( $args, $assocArgs ): void {
@@ -152,6 +165,8 @@ class Cli {
 	 * [--yes]
 	 * : Do not ask for confirmation.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand purge
 	 */
 	public function purge( $args, $assocArgs ): void {
@@ -161,6 +176,8 @@ class Cli {
 	}
 
 	/**
+	 * Builds index and precomputed availability completely in this process, without waiting for WP-Cron.
+	 *
 	 * @return void
 	 */
 	private function buildNow(): void {

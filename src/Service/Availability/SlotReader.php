@@ -24,6 +24,8 @@ use stdClass;
  * Returns null whenever the live calculation has to answer: precomputation disabled, restrictions ignored, a range
  * outside the horizon, timeframes with several items or locations, access profiles beyond the maximum per pair.
  * Pairs with role limited timeframes are read from the current user's access profile ({@see AccessStore}).
+ *
+ * Booster off: not called, the API computes the slots live. Downgrade: only reads/writes the booster tables; an older version ignores them, `booster purge` removes them.
  */
 class SlotReader {
 
@@ -126,9 +128,9 @@ class SlotReader {
 	 * Loads the rows of the current user's access profiles for the pairs with role limited timeframes.
 	 *
 	 * @param array<int, array{0:int,1:int}> $pairs
-	 * @param array<string, array>           $rows pair rows by "locationId:itemId"
+	 * @param array<string, array<mixed>>    $rows pair rows by "locationId:itemId"
 	 *
-	 * @return array<string, array> by "locationId:itemId:accessProfile"
+	 * @return array<mixed> by "locationId:itemId:accessProfile"
 	 */
 	private static function loadAccessProfileRows( array $pairs, array $rows ): array {
 		if ( ! AccessProfile::isEnabled() ) {
@@ -148,14 +150,16 @@ class SlotReader {
 	/**
 	 * Returns the stored row and its unpacked slots, computes the pair if the row is not usable.
 	 *
-	 * @param int                  $itemId
-	 * @param int                  $locationId
-	 * @param array|null           $row from {@see Store::loadWithSlots()}
-	 * @param string               $from first day of the horizon
-	 * @param array<string, array> $accessRows from {@see self::loadAccessProfileRows()}
+	 * @param int               $itemId
+	 * @param int               $locationId
+	 * @param array<mixed>|null $row from {@see Store::loadWithSlots()}
+	 * @param string            $from first day of the horizon
+	 * @param array<mixed>      $accessRows from {@see self::loadAccessProfileRows()}
 	 *
 	 * @return array{0: array, 1: array}|null [row with days_from and days, unpacked slots], null for live
 	 * @throws \Exception
+	 *
+	 * @return array<mixed>
 	 */
 	private static function getPairData( int $itemId, int $locationId, ?array $row, string $from, array $accessRows ): ?array {
 		if ( Store::isUsable( $row ) && $row['slots'] !== null ) {
@@ -177,14 +181,16 @@ class SlotReader {
 	/**
 	 * Row and unpacked slots of the current user's access profile, computed if there is no usable row.
 	 *
-	 * @param int                  $itemId
-	 * @param int                  $locationId
-	 * @param array                $pairRow
-	 * @param string               $from
-	 * @param array<string, array> $accessRows
+	 * @param int          $itemId
+	 * @param int          $locationId
+	 * @param array<mixed> $pairRow
+	 * @param string       $from
+	 * @param array<mixed> $accessRows
 	 *
 	 * @return array{0: array, 1: array}|null
 	 * @throws \Exception
+	 *
+	 * @return array<mixed>
 	 */
 	private static function getAccessProfileData( int $itemId, int $locationId, array $pairRow, string $from, array $accessRows ): ?array {
 		if ( ! AccessProfile::isEnabled() ) {
@@ -202,10 +208,15 @@ class SlotReader {
 	}
 
 	/**
+	 * Converts a result computed in this request into the format of a stored row, if it covers the horizon
+	 * and contains slots.
+	 *
 	 * @param array{from: string, flags: int[], slots: ?string} $computed
 	 * @param string                                            $from
 	 *
 	 * @return array{0: array, 1: array}|null
+	 *
+	 * @return array<mixed>
 	 */
 	private static function fromComputed( array $computed, string $from ): ?array {
 		if ( $computed['from'] !== $from || $computed['slots'] === null ) {
@@ -233,30 +244,11 @@ class SlotReader {
 	 *                                            locations is involved (not precomputed)
 	 */
 	private static function getPairs( array $items, array $locations, int $startTimestamp, int $endTimestamp ): ?array {
-		global $wpdb;
-		$table    = IndexSchema::table();
-		$relTable = IndexSchema::relTable();
-		$itemList = implode( ',', $items );
-
-		$common = $wpdb->prepare(
-			"i.post_type = %s AND i.type = %d AND i.post_status IN ('publish', 'confirmed') AND (i.start_ts IS NULL OR i.start_ts <= %d) AND (i.end_ts IS NULL OR i.end_ts >= %d)",
-			\CommonsBooking\Wordpress\CustomPostType\Timeframe::$postType,
-			\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKABLE_ID,
-			$endTimestamp,
-			$startTimestamp
-		);
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- prepared above, only integers
-		$multi = $wpdb->get_var(
-			"SELECT 1 FROM $table i INNER JOIN $relTable r ON r.post_id = i.post_id AND r.entity_type = 'item' AND r.entity_id IN ($itemList)
-			WHERE i.is_multi = 1 AND $common LIMIT 1"
-		);
-		if ( $multi ) {
+		$found = Index::findBookableRowsOfItems( $items, $startTimestamp, $endTimestamp );
+		if ( $found['multi'] ) {
 			return null;
 		}
-
-		$rows = $wpdb->get_results( "SELECT DISTINCT i.item_id, i.location_id, i.is_multi FROM $table i WHERE i.item_id IN ($itemList) AND $common", ARRAY_A );
-		// phpcs:enable
+		$rows = $found['rows'];
 
 		$pairs = [];
 		foreach ( $rows as $row ) {
@@ -275,6 +267,8 @@ class SlotReader {
 	}
 
 	/**
+	 * First bookable day of a timeframe (booking window), null if the timeframe cannot be loaded.
+	 *
 	 * @param int $timeframeId
 	 *
 	 * @return string|null Y-m-d, null if the timeframe does not exist anymore
@@ -288,6 +282,9 @@ class SlotReader {
 	}
 
 	/**
+	 * Last bookable day of a timeframe as timestamp (booking window), null if the
+	 * timeframe cannot be loaded.
+	 *
 	 * @param int $timeframeId
 	 *
 	 * @return int|null timestamp, null if the timeframe does not exist anymore

@@ -256,6 +256,7 @@ class Query {
 	}
 
 	/**
+	 * @param array<mixed> $range
 	 * @return array<int, array<string, int|float|string>>
 	 */
 	private function combined( array $range, string $select, string $groupBy ): array {

@@ -36,6 +36,9 @@ class Calendar {
 
 	/**
 	 * Markup of a day in the items table per {@see DayStatus}.
+	 *
+	 * @since 2.11.4 Booster: replaces the markup spread over the day logic; map and table now share DayStatus.
+	 *               Also active without the booster.
 	 */
 	private const TABLE_STATUS_MARKUP = [
 		DayStatus::NO_SLOTS               => "<span class='is-locked'></span>",
@@ -52,7 +55,10 @@ class Calendar {
 	 * Many thanks to fLotte Berlin!
 	 * Forked from https://github.com/flotte-berlin/cb-shortcodes/blob/master/custom-shortcodes-cb-items.php
 	 *
-	 * @param $atts array Supports the following attributes:
+	 * @since 2.11.4 Booster: preloads the day status of all pairs via the precomputed availability if enabled; cache
+	 *               key of a row now item_location_today_days (before: collisions possible).
+	 *
+	 * @param array<string, mixed>|string $atts Supports the following attributes:
 	 *                    - locationcat: Filter by location category
 	 *                    - itemcat: Filter by item category
 	 *                    - days: Number of days to show in calendar table view
@@ -223,8 +229,20 @@ class Calendar {
 		return $print;
 	}
 
-	public static function shortcode( $atts ) {
+	/**
+	 * Renders the item table shortcode.
+	 *
+	 * WordPress versions before 6.5 pass an empty string instead of an array
+	 * to shortcode callbacks when no attributes were given.
+	 *
+	 * @param array<string, mixed>|string $atts shortcode attributes.
+	 *
+	 * @return string|false
+	 * @throws Exception
+	 */
+	public static function shortcode( array|string $atts ): string|false {
 		global $templateData;
+		$atts                 = is_array( $atts ) ? $atts : [];
 		$templateData         = [];
 		$templateData['data'] = self::renderTable( $atts );
 
@@ -233,16 +251,18 @@ class Calendar {
 			commonsbooking_get_template_part( 'shortcode', 'items_table', true, false, false );
 			return ob_get_clean();
 		}
+
+		return false;
 	}
 
 	/**
 	 * Renders months in headline.
 	 *
-	 * @param $month_cols
+	 * @param array<string, int> $month_cols
 	 *
 	 * @return string
 	 */
-	protected static function renderHeadlineMonths( $month_cols ): string {
+	protected static function renderHeadlineMonths( array $month_cols ): string {
 		$print = '';
 		foreach ( $month_cols as $month => $colspan ) {
 			$print .= "<th class='sortless' colspan='" . $colspan . "'>";
@@ -260,11 +280,11 @@ class Calendar {
 	/**
 	 * Renders days in headline.
 	 *
-	 * @param $days_display
+	 * @param array<int, string> $days_display
 	 *
 	 * @return string
 	 */
-	protected static function renderHeadlineDays( $days_display ): string {
+	protected static function renderHeadlineDays( array $days_display ): string {
 		$divider = "</th><th class='cal sortless'>";
 		$dayStr  = implode( $divider, $days_display );
 
@@ -275,19 +295,22 @@ class Calendar {
 	/**
 	 * Renders item/location row.
 	 *
-	 * @param $item
-	 * @param $locationId
-	 * @param $locationName
-	 * @param $today
-	 * @param $last_day
-	 * @param $days
-	 * @param $days_display
-	 * @param Reader|null $reader precomputed availability, null to evaluate the calendar data
+	 * @since 2.11.4 Booster: optional ?Reader: reads the day status through it, otherwise live; markup per status from
+	 *               {@see self::TABLE_STATUS_MARKUP} (fixes the broken <span'is-locked'>).
+	 *
+	 * @param WP_Post            $item
+	 * @param int                $locationId
+	 * @param string             $locationName
+	 * @param string             $today
+	 * @param string             $last_day
+	 * @param int                $days
+	 * @param array<int, string> $days_display
+	 * @param Reader|null        $reader precomputed availability, null to evaluate the calendar data
 	 *
 	 * @return string
 	 * @throws Exception
 	 */
-	protected static function renderItemLocationRow( $item, $locationId, $locationName, $today, $last_day, $days, $days_display, ?Reader $reader = null ): string {
+	protected static function renderItemLocationRow( WP_Post $item, int $locationId, string $locationName, string $today, string $last_day, int $days, array $days_display, ?Reader $reader = null ): string {
 		// Cached by the caller (renderTable). An own cache item would be keyed by all arguments including the reader
 		// and never be found again.
 		$divider  = '</td><td>';
@@ -327,13 +350,17 @@ class Calendar {
 	/**
 	 * Returns calendar data
 	 *
-	 * @param WP_Post|int|string|CustomPost $item
-	 * @param WP_Post|int|string|CustomPost $location
-	 * @param string                        $startDateString YYYY-MM-DD Format
-	 * @param string                        $endDateString YYYY-MM-DD Format
-	 * @param bool                          $keepDaterange
+	 * @since 2.11.4 Booster: the window (displayed range, booking window) is computed with {@see
+	 *               \CommonsBooking\Service\Availability\CalendarWindow}, shared with the precomputation; same result.
+	 *               Also active without the booster.
 	 *
-	 * @return array
+	 * @param WP_Post|int|CustomPost $item
+	 * @param WP_Post|int|CustomPost $location
+	 * @param string                 $startDateString YYYY-MM-DD Format
+	 * @param string                 $endDateString YYYY-MM-DD Format
+	 * @param bool                   $keepDaterange
+	 *
+	 * @return array<string, mixed>
 	 * @throws Exception
 	 */
 	public static function getCalendarDataArray( $item, $location, string $startDateString, string $endDateString, bool $keepDaterange = false ): array {
@@ -353,6 +380,7 @@ class Calendar {
 			return [];
 		}
 
+		/** @var \CommonsBooking\Model\Timeframe[] $bookableTimeframes */
 		$bookableTimeframes = \CommonsBooking\Repository\Timeframe::getBookableForCurrentUser(
 			[ $location ],
 			[ $item ],
@@ -368,11 +396,11 @@ class Calendar {
 	/**
 	 * Returns closest timeframe from date/time perspective.
 	 *
-	 * @param $bookableTimeframes
+	 * @param \CommonsBooking\Model\Timeframe[] $bookableTimeframes
 	 *
 	 * @return \CommonsBooking\Model\Timeframe|null
 	 */
-	public static function getClosestBookableTimeFrameForToday( $bookableTimeframes ): ?\CommonsBooking\Model\Timeframe {
+	public static function getClosestBookableTimeFrameForToday( array $bookableTimeframes ): ?\CommonsBooking\Model\Timeframe {
 		$today           = new Day( date( 'Y-m-d' ) );
 		$todayTimeframes = \CommonsBooking\Repository\Timeframe::filterTimeframesForTimerange( $bookableTimeframes, $today->getStartTimestamp(), $today->getEndTimestamp() );
 		$todayTimeframes = array_filter(
@@ -466,12 +494,18 @@ class Calendar {
 	 *
 	 * Uses cache which expires at midnight on a daily basis.
 	 *
-	 * @param Day   $startDate
-	 * @param Day   $endDate
-	 * @param array $locations []
-	 * @param array $items <int|string>
+	 * @since 2.11.4 Booster: window via CalendarWindow, output via {@see self::renderJsonResponse()}; same result. Also
+	 *               active without the booster.
 	 *
-	 * @return array
+	 * @param Day         $startDate
+	 * @param Day         $endDate
+	 * @param int[]       $locations
+	 * @param int[]       $items
+	 * @param int|null    $advanceBookingDays
+	 * @param int|null    $lastBookableDate
+	 * @param string|null $firstBookableDay
+	 *
+	 * @return array<string, mixed>
 	 * @throws Exception
 	 */
 	public static function prepareJsonResponse(
@@ -479,9 +513,9 @@ class Calendar {
 		Day $endDate,
 		array $locations,
 		array $items,
-		$advanceBookingDays = null,
-		$lastBookableDate = null,
-		$firstBookableDay = null
+		?int $advanceBookingDays = null,
+		?int $lastBookableDate = null,
+		?string $firstBookableDay = null
 	): array {
 
 		return self::renderJsonResponse(
@@ -494,11 +528,14 @@ class Calendar {
 	/**
 	 * Builds the calendar json for a window.
 	 *
-	 * @param CalendarWindow $window
-	 * @param array          $locations
-	 * @param array          $items
+	 * @since 2.11.4 Booster: json of the calendar for a given window, shared by getCalendarDataArray() and
+	 *               prepareJsonResponse(). Also active without the booster.
 	 *
-	 * @return array
+	 * @param CalendarWindow $window
+	 * @param array<mixed>   $locations
+	 * @param array<mixed>   $items
+	 *
+	 * @return array<mixed>
 	 * @throws Exception
 	 */
 	private static function renderJsonResponse( CalendarWindow $window, array $locations, array $items ): array {
@@ -588,13 +625,17 @@ class Calendar {
 	/**
 	 * Processes day for calendar view of json.
 	 *
+	 * @since 2.11.4 Booster: changed signature; evaluates the day with DayFacts and CalendarWindow (shared with the
+	 *               precomputation, same result, pinned by tests/php/View/CalendarSnapshotTest.php). Also active
+	 *               without the booster.
+	 *
 	 * @param Day            $day
 	 * @param CalendarWindow $window
-	 * @param array          $jsonResponse
+	 * @param array<mixed>   $jsonResponse
 	 *
 	 * @return void
 	 */
-	protected static function mapDay( Day $day, CalendarWindow $window, array &$jsonResponse ) {
+	protected static function mapDay( Day $day, CalendarWindow $window, array &$jsonResponse ): void {
 		$facts = null;
 		// Only process slots if the day is in bookingdays in advance range
 		if ( $window->isInBookingWindow( $day ) ) {
@@ -628,9 +669,10 @@ class Calendar {
 	/**
 	 * Ajax request - Returns json-formatted calendardata.
 	 *
+	 * @return void
 	 * @throws Exception
 	 */
-	public static function getCalendarData() {
+	public static function getCalendarData(): void {
 		// item by post-param
 		$item = isset( $_POST['item'] ) && $_POST['item'] != '' ? intval( $_POST['item'] ) : false;
 		if ( $item === false || $item == 0 ) { // 0 = failed intval check

@@ -171,6 +171,12 @@ class Chart {
 			: number_format_i18n( $value, $value == floor( $value ) ? 0 : 1 );
 	}
 
+	/**
+	 * @param int          $height
+	 * @param array<mixed> $options
+	 *
+	 * @return string
+	 */
 	private static function open( int $height, array $options ): string {
 		static $n = 0;
 		++$n;
@@ -202,6 +208,13 @@ class Chart {
 		return $svg;
 	}
 
+	/**
+	 * @param bool         $hasCompare
+	 * @param array<mixed> $options
+	 * @param int          $height
+	 *
+	 * @return string
+	 */
 	private static function legend( bool $hasCompare, array $options, int $height ): string {
 		if ( ! $hasCompare ) {
 			return '';

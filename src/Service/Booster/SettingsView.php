@@ -13,6 +13,9 @@ use CommonsBooking\Service\Index\Verifier;
 /**
  * Status and diagnostics of the booster on the settings page (Advanced Options), plus the actions
  * "run checks now" and "rebuild index".
+ *
+ * Loaded in the admin area also while the booster is off, to show the switch state and allow switching on.
+ * Downgrade: holds no data of its own.
  */
 class SettingsView {
 
@@ -33,6 +36,8 @@ class SettingsView {
 	public const SETUP_STEP_SECONDS = 8;
 
 	/**
+	 * Registers the handlers of the buttons on the settings page and the admin notice.
+	 *
 	 * @return void
 	 */
 	public static function init(): void {
@@ -263,14 +268,13 @@ class SettingsView {
 	/**
 	 * Renders the status row (CMB2 render_row_cb).
 	 *
-	 * @param array $field_args unused
-	 * @param mixed $field unused
+	 * @param array<mixed> $field_args unused
+	 * @param mixed        $field unused
 	 *
 	 * @return void
 	 */
 	public static function render( $field_args, $field ): void {
 		echo '<div class="cmb-row cb-booster-status">';
-		self::renderStyles();
 		echo '<div class="cmb-th">' . esc_html__( 'Status', 'commonsbooking' ) . '</div><div class="cmb-td">';
 
 		if ( ! Booster::isEnabled() ) {
@@ -356,9 +360,8 @@ class SettingsView {
 			}
 		}
 
-		// the styles inside the column, so that it stays the fourth child of the container
+		// the column is the fourth child of the container (styles: assets/admin/sass/partials/_booster.scss)
 		echo '<div class="cb_welcome-panel-column cb-booster-column">';
-		self::renderDashboardStyles();
 		echo '<h3 style="padding-bottom:20px">' . esc_html__( 'Performance booster', 'commonsbooking' );
 		if ( $isNew ) {
 			echo ' <span class="cb-booster-card-new">' . esc_html__( 'New', 'commonsbooking' ) . '</span>';
@@ -417,6 +420,8 @@ class SettingsView {
 	}
 
 	/**
+	 * Prints one key figure of the status card; incomplete values are highlighted.
+	 *
 	 * @param string $value    the figure, e.g. "40 of 40"
 	 * @param string $text     what is counted
 	 * @param bool   $complete false highlights the value
@@ -425,43 +430,6 @@ class SettingsView {
 	 */
 	private static function renderFigure( string $value, string $text, bool $complete ): void {
 		echo '<div class="cb-booster-card-figure' . ( $complete ? '' : ' cb-booster-card-figure-open' ) . '"><b>' . esc_html( $value ) . '</b><span>' . esc_html( $text ) . '</span></div>';
-	}
-
-	/**
-	 * Widths of the four dashboard columns and the card.
-	 *
-	 * @return void
-	 */
-	private static function renderDashboardStyles(): void {
-		echo '<style>
-			.cb_welcome-panel .cb-dashboard-four-columns { display: flex; flex-wrap: nowrap; }
-			.cb_welcome-panel .cb-dashboard-four-columns > .cb_welcome-panel-column { float: none; box-sizing: border-box; flex: 1 1 0; width: auto; min-width: 0; padding-right: 24px; overflow-wrap: break-word; }
-			.cb_welcome-panel .cb-dashboard-four-columns > .cb_welcome-panel-column:first-child { width: auto; }
-			.cb_welcome-panel .cb-dashboard-four-columns > .cb_welcome-panel-column:nth-child(3) { flex-grow: 0.7; }
-			.cb_welcome-panel .cb-dashboard-four-columns > .cb_welcome-panel-column:nth-child(4) { flex-grow: 1.3; padding-right: 0; }
-			.cb-booster-card { margin: 0.8em 0 1.5em; padding: 12px 14px; border: 1px solid #dcdcde; border-left: 4px solid #a7aaad; border-radius: 4px; background: #fff; max-width: 420px; }
-			.cb-booster-card-ok { border-left-color: #2e9e4f; }
-			.cb-booster-card-warning { border-left-color: #dba617; }
-			.cb-booster-card-error { border-left-color: #d63638; }
-			.cb_welcome-panel .cb-booster-card p { margin: 0 0 8px; }
-			.cb_welcome-panel .cb-booster-card p.cb-booster-card-head { display: flex; align-items: center; gap: 8px; color: #1d2327; }
-			.cb-booster-card-new { margin-left: 4px; padding: 1px 7px; border-radius: 9px; background: #67b32a; color: #fff; font-size: 11px; font-weight: 600; text-transform: uppercase; vertical-align: middle; }
-			.cb-booster-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #a7aaad; }
-			.cb-booster-card-ok .cb-booster-dot { background: #2e9e4f; box-shadow: 0 0 0 3px #d1f0d8; }
-			.cb-booster-card-warning .cb-booster-dot { background: #dba617; box-shadow: 0 0 0 3px #fcf0c4; }
-			.cb-booster-card-error .cb-booster-dot { background: #d63638; box-shadow: 0 0 0 3px #f9d6d6; }
-			.cb_welcome-panel .cb-booster-card p.cb-booster-card-note { margin-left: 18px; font-size: 12px; }
-			.cb-booster-card-figures { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
-			.cb-booster-card-figure { flex: 1 1 110px; padding: 6px 8px; background: #f6f7f7; border-radius: 4px; line-height: 1.4; }
-			.cb-booster-card-figure b { display: block; font-size: 16px; white-space: nowrap; }
-			.cb-booster-card-figure span { color: #50575e; font-size: 12px; }
-			.cb-booster-card .button { height: auto; max-width: 100%; white-space: normal; line-height: 1.4; padding-top: 4px; padding-bottom: 4px; }
-			.cb-booster-card-figure-open b { color: #996800; }
-			.cb-booster-card-progress { height: 8px; margin: 0 0 10px; background: #e5e5e5; border-radius: 4px; overflow: hidden; }
-			.cb-booster-card-progress span { display: block; height: 100%; background: #dba617; }
-			.cb_welcome-panel .cb-booster-card p.cb-booster-card-updated { margin-top: -4px; color: #50575e; font-size: 12px; }
-			.cb-booster-card-link { font-weight: 600; text-decoration: none; }
-		</style>';
 	}
 
 	/**
@@ -494,6 +462,7 @@ class SettingsView {
 		echo '<div id="cb-booster-setup" class="cb-booster-setup" data-autostart="' . ( $autostart ? '1' : '0' ) . '"'
 			. ' data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"'
 			. ' data-done="' . esc_url( add_query_arg( self::NOTICE_ARG, 'setup-done', admin_url( 'admin.php?page=commonsbooking_options_advanced-options' ) ) . '#booster-group-header' ) . '"'
+			. ' data-calendars="' . esc_attr__( 'Item calendars', 'commonsbooking' ) . '"'
 			. ' data-started="' . esc_attr__( 'Setup in progress …', 'commonsbooking' ) . '"'
 			. ' data-error="' . esc_attr__( 'The setup was interrupted (e.g. by a time limit of the server). Click the button again to continue.', 'commonsbooking' ) . '">';
 		self::renderBar( $label, $percent, 100, sprintf( '%d %%', $percent ), 'warning' );
@@ -520,94 +489,6 @@ class SettingsView {
 			) . '</p>';
 		}
 		echo '</div>';
-		self::renderSetupScript();
-	}
-
-	/**
-	 * Script of "Finish setup now": calls the AJAX step until the setup is done, then reloads the page.
-	 * Without JavaScript the form posts one step to admin-post.php.
-	 *
-	 * @return void
-	 */
-	private static function renderSetupScript(): void {
-		?>
-		<script>
-		( function () {
-			var box = document.getElementById( 'cb-booster-setup' );
-			if ( ! box || ! window.fetch || ! window.FormData ) {
-				return;
-			}
-			var button = box.querySelector( '.cb-booster-setup-button' );
-			var status = box.querySelector( '.cb-booster-setup-status' ), label = box.querySelector( '.cb-booster-bar-label' );
-			var fill = box.querySelector( '.cb-booster-bar-fill' ), text = box.querySelector( '.cb-booster-bar-text' );
-			var running = false, failures = 0;
-			function setBusy( busy ) {
-				running = busy;
-				button.classList.toggle( 'disabled', busy );
-				button.setAttribute( 'aria-disabled', busy ? 'true' : 'false' );
-			}
-			function stop( message ) {
-				setBusy( false );
-				status.textContent = message;
-			}
-			function step() {
-				var data = new FormData();
-				data.append( 'action', button.dataset.action );
-				data.append( '_wpnonce', button.dataset.nonce );
-				fetch( box.dataset.ajax, { method: 'POST', credentials: 'same-origin', body: data } )
-					.then( function ( response ) {
-						if ( ! response.ok ) {
-							throw new Error( String( response.status ) );
-						}
-						return response.json();
-					} )
-					.then( function ( response ) {
-						if ( ! response || ! response.success ) {
-							throw new Error( 'step failed' );
-						}
-						var result = response.data;
-						failures = 0;
-						if ( result.phase === 'calendars' ) {
-							label.textContent = <?php echo wp_json_encode( __( 'Item calendars', 'commonsbooking' ) ); ?>;
-						}
-						fill.style.width = result.percent + '%';
-						text.textContent = result.percent + ' %';
-						status.textContent = result.message;
-						if ( result.done ) {
-							fill.className = 'cb-booster-bar-fill cb-booster-ok';
-							window.setTimeout( function () { window.location.assign( box.dataset.done ); }, 1200 );
-							return;
-						}
-						window.setTimeout( step, result.busy ? 3000 : 100 );
-					} )
-					.catch( function () {
-						// a single failure (e.g. a time limit of the server) is retried
-						if ( ++failures < 3 ) {
-							window.setTimeout( step, 3000 );
-							return;
-						}
-						stop( box.dataset.error );
-					} );
-			}
-			function start() {
-				if ( running ) {
-					return;
-				}
-				setBusy( true );
-				failures = 0;
-				status.textContent = box.dataset.started;
-				step();
-			}
-			button.addEventListener( 'click', function ( event ) {
-				event.preventDefault();
-				start();
-			} );
-			if ( box.dataset.autostart === '1' ) {
-				start();
-			}
-		}() );
-		</script>
-		<?php
 	}
 
 	/**
@@ -856,6 +737,8 @@ class SettingsView {
 	}
 
 	/**
+	 * Prints a colored status badge (level ok, warning or error).
+	 *
 	 * @param string $level ok|warning|error|off
 	 * @param string $text
 	 *
@@ -866,6 +749,8 @@ class SettingsView {
 	}
 
 	/**
+	 * Prints a progress bar with label and text, e.g. coverage of the index per post type.
+	 *
 	 * @param string $label
 	 * @param int    $value
 	 * @param int    $max
@@ -882,6 +767,8 @@ class SettingsView {
 	}
 
 	/**
+	 * Icon with tooltip for the comparison state ok / pending / mismatch of a booking.
+	 *
 	 * @param string $state ok|pending|mismatch
 	 *
 	 * @return string markup
@@ -902,41 +789,8 @@ class SettingsView {
 	}
 
 	/**
-	 * @return void
-	 */
-	private static function renderStyles(): void {
-		echo '<style>
-			.cb-booster-status h4 { margin: 1.6em 0 .3em; }
-			.cb-booster-badge { display: inline-block; padding: 3px 10px; border-radius: 10px; font-weight: 600; }
-			.cb-booster-badge-ok { background: #d1f0d8; color: #0a5c1f; }
-			.cb-booster-badge-warning { background: #fcf0c4; color: #6b4d00; }
-			.cb-booster-badge-error { background: #f9d6d6; color: #8a1414; }
-			.cb-booster-badge-off { background: #e5e5e5; color: #3c434a; }
-			.cb-booster-findings { margin: .2em 0 1em 1.2em; list-style: disc; }
-			.cb-booster-findings .cb-booster-error { color: #8a1414; }
-			.cb-booster-bar-row { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
-			.cb-booster-bar-label { width: 170px; }
-			.cb-booster-bar { flex: 0 0 260px; height: 12px; background: #e5e5e5; border-radius: 6px; overflow: hidden; }
-			.cb-booster-bar-fill { display: block; height: 100%; }
-			.cb-booster-bar-fill.cb-booster-ok { background: #2e9e4f; }
-			.cb-booster-bar-fill.cb-booster-warning { background: #dba617; }
-			.cb-booster-kv { margin: .4em 0; border-collapse: collapse; }
-			.cb-booster-kv th { text-align: left; font-weight: normal; color: #50575e; padding: 2px 16px 2px 0; }
-			.cb-booster-kv td { padding: 2px 0; }
-			.cb-booster-table { max-width: 900px; margin-top: .4em; }
-			.cb-booster-table td, .cb-booster-table th { padding: 4px 8px; }
-			.cb-booster-icon-ok { color: #2e9e4f; }
-			.cb-booster-icon-pending { color: #996800; }
-			.cb-booster-icon-mismatch { color: #b32d2e; }
-			.cb-booster-actions { margin-top: 1.2em; }
-			.cb-booster-setup { margin: .8em 0 1.2em; padding: 10px 14px; border-left: 4px solid #dba617; background: #fff; max-width: 760px; }
-			.cb-booster-setup p { margin: .5em 0; }
-			.cb-booster-setup-status { margin-left: 8px; }
-			.cb-booster-setup-tech { font-size: 12px; }
-		</style>';
-	}
-
-	/**
+	 * Stops the request unless the user may manage options and the nonce of the action is valid.
+	 *
 	 * @param string $action
 	 *
 	 * @return void
@@ -949,6 +803,8 @@ class SettingsView {
 	}
 
 	/**
+	 * Returns to the advanced options with a notice and ends the request.
+	 *
 	 * @param string $notice
 	 *
 	 * @return void
@@ -960,6 +816,8 @@ class SettingsView {
 
 
 	/**
+	 * Label of a post status for display, the status itself if it is not registered.
+	 *
 	 * @param string $status
 	 *
 	 * @return string
@@ -971,6 +829,11 @@ class SettingsView {
 	}
 
 	/**
+	 * Date and time in the site format plus the relative time ("5 mins ago").
+	 * Not {@see \CommonsBooking\Helper\Helper::FormattedDateTime()}: that one treats the timestamp as local time stored
+	 * as UTC (timeframes), while this is a real UTC timestamp (cron runs, post_modified_gmt) that must be shifted to
+	 * the site time zone with wp_date().
+	 *
 	 * @param int $timestamp
 	 *
 	 * @return string
@@ -982,6 +845,8 @@ class SettingsView {
 	}
 
 	/**
+	 * Formats a GMT datetime from the database, "–" if empty.
+	 *
 	 * @param string|null $gmt Y-m-d H:i:s
 	 *
 	 * @return string
@@ -1002,15 +867,16 @@ class SettingsView {
 		if ( ! $start ) {
 			return '–';
 		}
-		$format = get_option( 'date_format' );
-		$from   = gmdate( $format, $start );
-		$to     = $end ? gmdate( $format, $end ) : '';
+		$from = \CommonsBooking\Helper\Helper::FormattedDate( $start );
+		$to   = $end ? \CommonsBooking\Helper\Helper::FormattedDate( $end ) : '';
 
 		return $to && $to !== $from ? $from . ' – ' . $to : $from;
 	}
 
 	/**
-	 * @param array|null $check
+	 * Time of the last run of a check, "not yet" if it never ran.
+	 *
+	 * @param array<mixed>|null $check
 	 *
 	 * @return string
 	 */
@@ -1019,6 +885,8 @@ class SettingsView {
 	}
 
 	/**
+	 * Result text of a check: number of repaired differences and, if known, of checked entries.
+	 *
 	 * @param int      $differences
 	 * @param int|null $checked
 	 *
@@ -1038,6 +906,8 @@ class SettingsView {
 	}
 
 	/**
+	 * Time of the next run of a cron event, marked as overdue if WP-Cron did not run it.
+	 *
 	 * @param int $timestamp
 	 *
 	 * @return string

@@ -15,30 +15,33 @@ class Booking extends PostRepository {
 	/**
 	 * Returns 0:00 timestamp for day of $timestamp.
 	 *
-	 * @param $timestamp
+	 * @param int $timestamp
 	 *
 	 * @return false|int
 	 */
-	protected static function getStartTimestamp( $timestamp ) {
+	protected static function getStartTimestamp( int $timestamp ): bool|int {
 		return strtotime( 'midnight', $timestamp );
 	}
 
 	/**
 	 * Returns 23:59 timestamp for day of $timestamp.
 	 *
-	 * @param $startTimestamp
+	 * @param int $startTimestamp
 	 *
 	 * @return false|int
 	 */
-	protected static function getEndTimestamp( $startTimestamp ) {
+	protected static function getEndTimestamp( int $startTimestamp ): bool|int {
 		return strtotime( '+23 Hours +59 Minutes +59 Seconds', $startTimestamp );
 	}
 
 	/**
 	 * Returns bookings ending at day of timestamp.
 	 *
-	 * @param int   $timestamp
-	 * @param array $customArgs
+	 * @since 2.11.4 Booster: uses the index via {@see self::findViaIndex()} if available, otherwise (or for unsupported
+	 *               $customArgs) the original WP_Query.
+	 *
+	 * @param int                  $timestamp
+	 * @param array<string, mixed> $customArgs WP_Query compatible args
 	 *
 	 * @return \CommonsBooking\Model\Booking[]
 	 * @throws Exception
@@ -96,8 +99,11 @@ class Booking extends PostRepository {
 	/**
 	 * Returns bookings beginning at day of timestamp.
 	 *
-	 * @param int   $timestamp
-	 * @param array $customArgs
+	 * @since 2.11.4 Booster: uses the index via {@see self::findViaIndex()} if available, otherwise (or for unsupported
+	 *               $customArgs) the original WP_Query.
+	 *
+	 * @param int                  $timestamp
+	 * @param array<string, mixed> $customArgs WP_Query compatible args
 	 *
 	 * @return \CommonsBooking\Model\Booking[]
 	 * @throws Exception
@@ -163,6 +169,9 @@ class Booking extends PostRepository {
 	}
 
 	/**
+	 * @since 2.11.4 Booster: uses the index via {@see self::findViaIndex()} if available, otherwise (or for unsupported
+	 *               $customArgs) the original WP_Query.
+	 *
 	 * @param int $startDateTimestamp
 	 * @param int $endDateTimestamp
 	 * @param int $locationId
@@ -284,12 +293,15 @@ class Booking extends PostRepository {
 	}
 
 	/**
-	 * @param int   $startDate
-	 * @param int   $endDate
-	 * @param $locationId
-	 * @param $itemId
-	 * @param array $customArgs
-	 * @param array $postStatus
+	 * @since 2.11.4 Booster: uses the index via {@see self::findViaIndex()} if available, otherwise (or for unsupported
+	 *               $customArgs) the original WP_Query.
+	 *
+	 * @param int                  $startDate
+	 * @param int                  $endDate
+	 * @param int|null             $locationId
+	 * @param int|null             $itemId
+	 * @param array<string, mixed> $customArgs
+	 * @param string[]             $postStatus a valid postStatus for Booking
 	 *
 	 * @return \CommonsBooking\Model\Booking[]
 	 * @throws Exception
@@ -297,8 +309,8 @@ class Booking extends PostRepository {
 	public static function getByTimerange(
 		int $startDate,
 		int $endDate,
-		$locationId = null,
-		$itemId = null,
+		?int $locationId = null,
+		?int $itemId = null,
 		array $customArgs = [],
 		array $postStatus = [ 'confirmed', 'unconfirmed' ]
 	): array {
@@ -338,12 +350,12 @@ class Booking extends PostRepository {
 	 * The former default query of {@see self::getByTimerange()}. Still used when no item is given or with custom
 	 * WP_Query arguments, and to compare the results of {@see self::findForItemLegacy()} with it.
 	 *
-	 * @param int      $startDate
-	 * @param int      $endDate
-	 * @param mixed    $locationId
-	 * @param mixed    $itemId
-	 * @param array    $customArgs
-	 * @param string[] $postStatus
+	 * @param int          $startDate
+	 * @param int          $endDate
+	 * @param mixed        $locationId
+	 * @param mixed        $itemId
+	 * @param array<mixed> $customArgs
+	 * @param string[]     $postStatus
 	 *
 	 * @return \CommonsBooking\Model\Booking[]
 	 * @throws Exception
@@ -409,8 +421,14 @@ class Booking extends PostRepository {
 	 * Returns all bookings, allowed to see for user.
 	 * This are not just the bookings owned by the user but also managed items for admins / cb-managers.
 	 *
+	 * @since 2.11.4 Booster: loads only candidate bookings (own bookings and bookings of managed items/locations, {@see
+	 *               self::getVisibleCandidates()}) instead of all bookings; the visibility filter is unchanged, the
+	 *               result identical. Also active without the booster.
+	 *
+	 * @param \WP_User $user
 	 * @param bool     $asModel if true, returns as Booking array, if false, return int array (defaults to false)
 	 * @param int|null $minTimestamp
+	 * @param string[] $postStatus
 	 *
 	 * @return \CommonsBooking\Model\Booking[]|int[]
 	 * @throws Exception
@@ -418,7 +436,7 @@ class Booking extends PostRepository {
 	public static function getForUser(
 		\WP_User $user,
 		bool $asModel = false,
-		$minTimestamp = null,
+		?int $minTimestamp = null,
 		array $postStatus = [ 'canceled', 'confirmed', 'unconfirmed' ]
 	): array {
 		$customId  = $user->ID;
@@ -454,6 +472,8 @@ class Booking extends PostRepository {
 	 * - bookings of items the user manages (item author or listed in the item admins)
 	 * - bookings of locations the user manages (location author or listed in the location admins)
 	 * This matches {@see \CommonsBooking\Model\Timeframe::getAdmins()}, which merges item and location admins.
+	 *
+	 * @since 2.11.4 Booster: candidates for getForUser(), see there. Also active without the booster.
 	 *
 	 * @param \WP_User $user
 	 * @param bool     $asModel
@@ -500,6 +520,12 @@ class Booking extends PostRepository {
 	 * admins meta (`_{post type}_admins`, a serialized list or a single id, see Location::getAdmins()).
 	 * Post status is not checked, as in getAdmins().
 	 *
+	 * Not {@see BookablePost::getByUserId()}: that one only finds published posts (WP_Query default) and misses an
+	 * admins meta holding a single id instead of a list, so it would change which bookings a manager sees.
+	 *
+	 * @since 2.11.4 Booster: items/locations the user manages (author or _cb_*_admins), for getForUser(). Also active
+	 *               without the booster.
+	 *
 	 * @param \WP_User $user
 	 * @param string   $postType cb_item or cb_location
 	 *
@@ -538,16 +564,17 @@ class Booking extends PostRepository {
 	/**
 	 * Returns all bookings, allowed to see/edit for current user.
 	 *
-	 * @param bool $asModel
-	 * @param null $startDate
+	 * @param bool     $asModel
+	 * @param int|null $startDate
+	 * @param string[] $postStatus
 	 *
-	 * @return array
+	 * @return int[]|\CommonsBooking\Model\Booking[] array of postIds when asModel=false, otherwise \CommonsBooking\Model\Booking[]
 	 * @throws Exception
 	 */
 	public static function getForCurrentUser(
 		bool $asModel = false,
-		$startDate = null,
-		$postStatus = [ 'canceled', 'confirmed', 'unconfirmed' ]
+		?int $startDate = null,
+		array $postStatus = [ 'canceled', 'confirmed', 'unconfirmed' ]
 	): array {
 		if ( ! is_user_logged_in() ) {
 			return [];
@@ -562,12 +589,12 @@ class Booking extends PostRepository {
 	 * Returns bookings. This uses the CommonsBooking\Repository\Timeframe::get() method which
 	 * is not based on the WP_Query class but will perform its own SQL query.
 	 *
-	 * @param array       $locations an array of post IDs
-	 * @param array       $items an array of post IDs
+	 * @param int[]       $locations an array of post IDs
+	 * @param int[]       $items an array of post IDs
 	 * @param string|null $date Date-String in format YYYY-mm-dd
 	 * @param bool        $returnAsModel if true, returns booking model, if false return int array (defaults to false)
 	 * @param int|null    $minTimestamp
-	 * @param array       $postStatus
+	 * @param string[]    $postStatus valid postStatus for Booking
 	 *
 	 * @return int[]|\CommonsBooking\Model\Booking[]
 	 * @throws Exception
@@ -596,10 +623,11 @@ class Booking extends PostRepository {
 	 * This is to prevent timeouts for bigger queries such as data exports. As opposed to the getForUser() function,
 	 * this function will use the WP_Query class to perform the query allowing us to use the pagination features of WP_Query.
 	 *
-	 * @param \WP_User $user The user for which to get the bookings.
-	 * @param int      $page The current page that is processed.
-	 * @param int      $perPage The number of bookings per page. A lower number will result in faster queries.
-	 * @param array    $customArgs Valid WP_Query args array.
+	 * @param \WP_User             $user The user for which to get the bookings.
+	 * @param int                  $page The current page that is processed.
+	 * @param int                  $perPage The number of bookings per page. A lower number will result in faster queries.
+	 * @param array<string, mixed> $customArgs Valid WP_Query args array.
+	 * @param string[]             $postStatus Valid post statuses for Booking
 	 *
 	 * @return \CommonsBooking\Model\Booking[] An array of Booking models.
 	 */
@@ -607,8 +635,8 @@ class Booking extends PostRepository {
 		\WP_User $user,
 		int $page = 1,
 		int $perPage = 10,
-		$customArgs = [],
-		$postStatus = [ 'confirmed', 'unconfirmed', 'canceled', 'publish', 'inherit' ]
+		array $customArgs = [],
+		array $postStatus = [ 'confirmed', 'unconfirmed', 'canceled', 'publish', 'inherit' ]
 	): array {
 		$args = array(
 			'author'         => $user->ID,
@@ -656,15 +684,15 @@ class Booking extends PostRepository {
 	 * This is used to check if the given parameters are overlapping with existing bookings.
 	 * The given $postID will be excluded from the result so that the given booking will not be counted as overlapping.
 	 *
-	 * @param $itemId
-	 * @param $locationId
+	 * @param int      $itemId
+	 * @param int      $locationId
 	 * @param int      $startDate
 	 * @param int      $endDate
 	 * @param int|null $postId
 	 *
 	 * @return \CommonsBooking\Model\Booking[] empty array if none are found
 	 */
-	public static function getExistingBookings( $itemId, $locationId, $startDate, $endDate, $postId = null ): array {
+	public static function getExistingBookings( int $itemId, int $locationId, int $startDate, int $endDate, ?int $postId = null ): array {
 
 		// Get existing bookings for defined parameters
 		$existingBookingsInRange = self::getByTimerange(
@@ -696,6 +724,9 @@ class Booking extends PostRepository {
 	 *
 	 * Same semantics as the legacy path: Booking::isPast() compares the end meta as integer, so a missing end (index
 	 * NULL) counts as past; a missing start counts as 0.
+	 *
+	 * @since 2.11.4 Booster: index query for Model\Item::getClosestBooking(); null without index, then the caller uses
+	 *               the original path.
 	 *
 	 * @param int $itemId item of the pair
 	 * @param int $locationId location of the pair
@@ -832,9 +863,12 @@ class Booking extends PostRepository {
 	 *
 	 * Supported custom args (same semantics as in WP_Query): author (single id), post_status, orderby=date, order.
 	 *
-	 * @param array    $criteria see {@see Index::findPostIds()}
-	 * @param array    $customArgs WP_Query args passed by the caller
-	 * @param string[] $postStatus
+	 * @since 2.11.4 Booster: shared index query of the date based getters; null if the index is not available or
+	 *               $customArgs are not supported.
+	 *
+	 * @param array<mixed> $criteria see {@see Index::findPostIds()}
+	 * @param array<mixed> $customArgs WP_Query args passed by the caller
+	 * @param string[]     $postStatus
 	 *
 	 * @return \CommonsBooking\Model\Booking[]|null
 	 */
@@ -870,7 +904,7 @@ class Booking extends PostRepository {
 	/**
 	 * Will take a valid WP_Query args array and return an array of Booking models.
 	 *
-	 * @param array $args
+	 * @param array<string, mixed> $args WP_Query compatible args array
 	 *
 	 * @return \CommonsBooking\Model\Booking[]
 	 * @throws Exception

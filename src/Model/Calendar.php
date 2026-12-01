@@ -5,6 +5,7 @@ namespace CommonsBooking\Model;
 use CommonsBooking\Plugin;
 use CommonsBooking\Service\Availability\SlotReader;
 use CommonsBooking\Service\Availability\Slots;
+use stdClass;
 
 /**
  * Represents a span of weeks, which is used to display a calendar.
@@ -35,11 +36,15 @@ class Calendar {
 
 	/**
 	 * @var array
+	 *
+	 * TODO seems unused in php-code, always empty list, maybe remove
 	 */
-	protected $types;
+	protected array $types; // @phpstan-ignore missingType.iterableValue
 
 	/**
 	 * The timeframes that are relevant for this calendar, loaded with the first uncached {@see self::getWeeks()}.
+	 *
+	 * @since 2.11.4 Booster: nullable, loaded lazily (before: in the constructor). Also active without the booster.
 	 *
 	 * @var Timeframe[]|null
 	 */
@@ -76,11 +81,14 @@ class Calendar {
 	/**
 	 * Calendar constructor.
 	 *
+	 * @since 2.11.4 Booster: no longer loads timeframes here (moved to {@see self::loadPosts()}), so a cache hit of
+	 *               getWeeks() needs no queries. Also active without the booster.
+	 *
 	 * @param Day   $startDate
 	 * @param Day   $endDate
 	 * @param int[] $locations
 	 * @param int[] $items
-	 * @param array $types
+	 * @param array $types // @phpstan-ignore missingType.iterableValue
 	 */
 	public function __construct( Day $startDate, Day $endDate, array $locations = [], array $items = [], array $types = [] ) {
 		// check, that it spans at least two days
@@ -101,6 +109,9 @@ class Calendar {
 	/**
 	 * Loads the timeframes and restrictions of the range. Not done in the constructor because a calendar answered
 	 * from the cache or from the precomputed availability doesn't need them.
+	 *
+	 * @since 2.11.4 Booster: loads the timeframes and the restrictions of the whole period once (before: restrictions
+	 *               once per day), only when the weeks are not cached. Also active without the booster.
 	 *
 	 * @return void
 	 * @throws \Exception
@@ -137,7 +148,10 @@ class Calendar {
 	 *
 	 * Uses cache and expires at midnight on a daily basis.
 	 *
-	 * @return array
+	 * @since 2.11.4 Booster: loads the posts only on a cache miss and passes the preloaded restrictions to the weeks.
+	 *               Also active without the booster.
+	 *
+	 * @return Week[]
 	 */
 	public function getWeeks(): array {
 		$startDate = strtotime( $this->startDate->getDate() ) + 1;
@@ -188,7 +202,13 @@ class Calendar {
 	 *
 	 * Read from the precomputed availability if possible ({@see SlotReader}), otherwise computed live.
 	 *
-	 * @return array
+	 * @since 2.11.4 Booster: answers from the precomputed slots ({@see
+	 *               \CommonsBooking\Service\Availability\SlotReader}) if possible, otherwise computes them live with
+	 *               {@see self::getAvailabilitySlotsLive()}.
+	 *
+	 * TODO add proper type for returning availability slots
+	 *
+	 * @return stdClass[]
 	 * @throws \Exception
 	 */
 	public function getAvailabilitySlots(): array {
@@ -207,7 +227,10 @@ class Calendar {
 	/**
 	 * Computes the availability slots from the day grids.
 	 *
-	 * @return array
+	 * @since 2.11.4 Booster: the original calculation of getAvailabilitySlots(), logic unchanged; the slot generation
+	 *               moved to {@see \CommonsBooking\Service\Availability\Slots}, shared with the precomputation.
+	 *
+	 * @return array<mixed>
 	 * @throws \Exception
 	 */
 	public function getAvailabilitySlotsLive(): array {

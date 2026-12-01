@@ -818,10 +818,23 @@ class Page {
 		return $resolution === 'month' ? substr( $bucket, 0, 7 ) : $bucket;
 	}
 
+	/**
+	 * @param int|float $part
+	 * @param int|float $whole
+	 *
+	 * @return float
+	 */
 	private static function ratio( $part, $whole ): float {
 		return $whole > 0 ? $part / $whole : 0.0;
 	}
 
+	/**
+	 * @param int|float $part
+	 * @param int|float $whole
+	 * @param int       $decimals
+	 *
+	 * @return string
+	 */
 	private static function pct( $part, $whole, int $decimals = 0 ): string {
 		return $whole > 0 ? self::pctF( $part / $whole, $decimals ) : '–';
 	}

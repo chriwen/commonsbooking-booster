@@ -186,7 +186,7 @@ class Calculator {
 	}
 
 	/**
-	 * @param array $grid
+	 * @param array<mixed> $grid
 	 *
 	 * @return bool true if a repair restriction (total failure) blocks a slot
 	 */
@@ -204,7 +204,7 @@ class Calculator {
 	/**
 	 * True if a slot of the grid is blocked: by a repair restriction, or by a holiday, closure or repair timeframe.
 	 *
-	 * @param array $grid
+	 * @param array<mixed> $grid
 	 *
 	 * @return bool
 	 */
@@ -229,7 +229,7 @@ class Calculator {
 	/**
 	 * Counts capacity and booked slots of a grid by unit.
 	 *
-	 * @param array $grid slots from {@see Day::getGrid()}
+	 * @param array<mixed> $grid slots from {@see Day::getGrid()}
 	 *
 	 * @return array<string, array{capacity: int, booked: int}>
 	 */
@@ -261,13 +261,13 @@ class Calculator {
 	/**
 	 * Adds the started and cancelled bookings (counted on the start day) from the booking table.
 	 *
-	 * @param int    $itemId
-	 * @param int    $locationId
-	 * @param string $from
-	 * @param string $to
-	 * @param array  $rows rows of {@see self::computeRows()}
+	 * @param int          $itemId
+	 * @param int          $locationId
+	 * @param string       $from
+	 * @param string       $to
+	 * @param array<mixed> $rows rows of {@see self::computeRows()}
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function mergeBookingCounts( int $itemId, int $locationId, string $from, string $to, array $rows ): array {
 		global $wpdb;

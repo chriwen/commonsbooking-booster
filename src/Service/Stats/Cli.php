@@ -18,6 +18,8 @@ class Cli {
 	/**
 	 * Shows the state of the aggregation.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand status
 	 */
 	public function status( $args, $assocArgs ): void {
@@ -37,6 +39,8 @@ class Cli {
 	/**
 	 * Switches the aggregation on and builds it completely.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand enable
 	 */
 	public function enable( $args, $assocArgs ): void {
@@ -52,6 +56,8 @@ class Cli {
 	 * [--limit=<n>]
 	 * : Maximum number of pairs.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand process
 	 */
 	public function process( $args, $assocArgs ): void {
@@ -72,6 +78,8 @@ class Cli {
 	/**
 	 * Rebuilds everything: booking table and all daily values.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand rebuild
 	 */
 	public function rebuild( $args, $assocArgs ): void {
@@ -105,6 +113,8 @@ class Cli {
 	 * default: 5
 	 * ---
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand verify
 	 */
 	public function verify( $args, $assocArgs ): void {
@@ -138,6 +148,8 @@ class Cli {
 	/**
 	 * Switches the aggregation off (tables stay).
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand disable
 	 */
 	public function disable( $args, $assocArgs ): void {
@@ -148,6 +160,8 @@ class Cli {
 	/**
 	 * Removes tables and options completely.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand purge
 	 */
 	public function purge( $args, $assocArgs ): void {

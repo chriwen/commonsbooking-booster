@@ -61,7 +61,7 @@ class OccupancyPlan {
 	/**
 	 * Link to the page.
 	 *
-	 * @param array $args query args (view, location, item, cat, from, days, zoom, canceled)
+	 * @param array<mixed> $args query args (view, location, item, cat, from, days, zoom, canceled)
 	 *
 	 * @return string
 	 */
@@ -72,10 +72,10 @@ class OccupancyPlan {
 	/**
 	 * Row action "Occupancy plan" in the location and item lists.
 	 *
-	 * @param array    $actions
-	 * @param \WP_Post $post
+	 * @param array<mixed> $actions
+	 * @param \WP_Post     $post
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function addRowAction( array $actions, \WP_Post $post ): array {
 		if ( ! current_user_can( 'manage_' . COMMONSBOOKING_PLUGIN_SLUG ) ) {

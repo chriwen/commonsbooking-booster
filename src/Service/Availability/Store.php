@@ -7,6 +7,9 @@ namespace CommonsBooking\Service\Availability;
  *
  * Consistency without locks: {@see self::invalidate()} increases gen, {@see self::write()} only stores days
  * if gen is still the one read before the computation. A row is used only if computed_gen equals gen.
+ *
+ * Booster off: not loaded (no hooks, no cron, no queries).
+ * Downgrade: only reads/writes the booster tables; an older version ignores them, `booster purge` removes them.
  */
 class Store {
 
@@ -23,7 +26,7 @@ class Store {
 	/**
 	 * Rows loaded in this request, by "locationId:itemId".
 	 *
-	 * @var array<string, array|null>
+	 * @var array<string, array<mixed>|null>
 	 */
 	private static array $rows = [];
 
@@ -47,8 +50,6 @@ class Store {
 	 * @return void
 	 */
 	public static function preload( array $pairs ): void {
-		global $wpdb;
-
 		$byLocation = [];
 		foreach ( $pairs as [ $itemId, $locationId ] ) {
 			$key = self::key( (int) $itemId, (int) $locationId );
@@ -61,16 +62,8 @@ class Store {
 			return;
 		}
 
-		$conditions = [];
-		foreach ( $byLocation as $locationId => $itemIds ) {
-			$conditions[] = sprintf( '(location_id = %d AND item_id IN (%s))', $locationId, implode( ',', array_map( 'intval', array_keys( $itemIds ) ) ) );
-		}
-		foreach ( array_chunk( $conditions, 200 ) as $chunk ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- only integers
-			$rows = $wpdb->get_results( 'SELECT ' . self::COLUMNS . ' FROM ' . Schema::table() . ' WHERE ' . implode( ' OR ', $chunk ), ARRAY_A );
-			foreach ( $rows as $row ) {
-				self::$rows[ self::key( (int) $row['item_id'], (int) $row['location_id'] ) ] = $row;
-			}
+		foreach ( self::query( $byLocation, false ) as $key => $row ) {
+			self::$rows[ $key ] = $row;
 		}
 	}
 
@@ -80,24 +73,38 @@ class Store {
 	 *
 	 * @param array<int, array{0:int,1:int}> $pairs list of [itemId, locationId]
 	 *
-	 * @return array<string, array> rows by "locationId:itemId", missing pairs are left out
+	 * @return array<mixed> rows by "locationId:itemId", missing pairs are left out
 	 */
 	public static function loadWithSlots( array $pairs ): array {
-		global $wpdb;
-
 		$byLocation = [];
 		foreach ( $pairs as [ $itemId, $locationId ] ) {
 			$byLocation[ (int) $locationId ][ (int) $itemId ] = true;
 		}
+
+		return self::query( $byLocation, true );
+	}
+
+	/**
+	 * Reads the rows of the given pairs, in chunks to keep the SQL short.
+	 *
+	 * @param array<int, array<int, true>> $byLocation item ids (as keys) by location id
+	 * @param bool                         $withSlots whether to include the packed slots
+	 *
+	 * @return array<mixed> rows by "locationId:itemId"
+	 */
+	private static function query( array $byLocation, bool $withSlots ): array {
+		global $wpdb;
+
 		$conditions = [];
 		foreach ( $byLocation as $locationId => $itemIds ) {
 			$conditions[] = sprintf( '(location_id = %d AND item_id IN (%s))', $locationId, implode( ',', array_map( 'intval', array_keys( $itemIds ) ) ) );
 		}
 
-		$result = [];
+		$columns = self::COLUMNS . ( $withSlots ? ', slots' : '' );
+		$result  = [];
 		foreach ( array_chunk( $conditions, 200 ) as $chunk ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- only integers
-			$rows = $wpdb->get_results( 'SELECT ' . self::COLUMNS . ', slots FROM ' . Schema::table() . ' WHERE ' . implode( ' OR ', $chunk ), ARRAY_A );
+			$rows = $wpdb->get_results( "SELECT $columns FROM " . Schema::table() . ' WHERE ' . implode( ' OR ', $chunk ), ARRAY_A );
 			foreach ( $rows as $row ) {
 				$result[ self::key( (int) $row['item_id'], (int) $row['location_id'] ) ] = $row;
 			}
@@ -109,13 +116,13 @@ class Store {
 	/**
 	 * Returns the offset of a day in a usable row, null if the day is not covered.
 	 *
-	 * @param array  $row
-	 * @param string $date Y-m-d
+	 * @param array<mixed> $row
+	 * @param string       $date Y-m-d
 	 *
 	 * @return int|null
 	 */
 	public static function getDayOffset( array $row, string $date ): ?int {
-		$offset = (int) round( ( strtotime( $date . ' 12:00 UTC' ) - strtotime( $row['days_from'] . ' 12:00 UTC' ) ) / DAY_IN_SECONDS );
+		$offset = Availability::daysBetween( $row['days_from'], $date );
 		if ( $offset < 0 || ( $offset + 1 ) * self::BYTES_PER_DAY > strlen( $row['days'] ) ) {
 			return null;
 		}
@@ -124,10 +131,14 @@ class Store {
 	}
 
 	/**
+	 * Returns the stored row of a pair (loading it if needed), null if there is none.
+	 *
 	 * @param int $itemId
 	 * @param int $locationId
 	 *
 	 * @return array|null the row, null if there is none
+	 *
+	 * @return array<mixed>
 	 */
 	public static function get( int $itemId, int $locationId ): ?array {
 		self::preload( [ [ $itemId, $locationId ] ] );
@@ -149,7 +160,7 @@ class Store {
 	/**
 	 * Returns true if the row may be used to answer a request.
 	 *
-	 * @param array|null $row
+	 * @param array<mixed>|null $row
 	 *
 	 * @return bool
 	 */
@@ -170,8 +181,8 @@ class Store {
 	/**
 	 * Returns the flags of a day from a usable row.
 	 *
-	 * @param array  $row
-	 * @param string $date Y-m-d
+	 * @param array<mixed> $row
+	 * @param string       $date Y-m-d
 	 *
 	 * @return int|null null if the day is not covered by the row
 	 */
@@ -195,7 +206,7 @@ class Store {
 	public static function getGen( int $itemId, int $locationId ): int {
 		global $wpdb;
 		$table = Schema::table();
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names are interpolated, all values are passed through prepare()
 		$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $table (item_id, location_id, gen, computed_gen) VALUES (%d, %d, 1, 0)", $itemId, $locationId ) );
 
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT gen FROM $table WHERE location_id = %d AND item_id = %d", $locationId, $itemId ) );
@@ -234,7 +245,7 @@ class Store {
 			$gen
 		);
 		// phpcs:enable
-		$stored = (int) $wpdb->query( $sql ) > 0; // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$stored = (int) $wpdb->query( $sql ) > 0; // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql was built with $wpdb->prepare() above
 
 		unset( self::$rows[ self::key( $itemId, $locationId ) ] );
 
@@ -282,7 +293,7 @@ class Store {
 	 */
 	public static function invalidateAll(): void {
 		global $wpdb;
-		$wpdb->query( 'UPDATE ' . Schema::table() . ' SET gen = gen + 1' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( 'UPDATE ' . Schema::table() . ' SET gen = gen + 1' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names are interpolated, all values are passed through prepare()
 		self::reset();
 	}
 
@@ -297,31 +308,33 @@ class Store {
 	public static function getStalePairs( int $before, int $limit ): array {
 		global $wpdb;
 		$table = Schema::table();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names are interpolated, all values are passed through prepare()
 		$sql  = $wpdb->prepare(
 			"SELECT item_id, location_id FROM $table WHERE computed_gen <> gen OR calc_version <> %d OR computed_at IS NULL OR computed_at < %s ORDER BY computed_at IS NOT NULL, computed_at LIMIT %d",
 			Calculator::VERSION,
 			gmdate( 'Y-m-d H:i:s', $before ),
 			$limit
 		);
-		$rows = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$rows = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql was built with $wpdb->prepare() above
 
 		return array_map( fn( $row ) => [ (int) $row['item_id'], (int) $row['location_id'] ], $rows );
 	}
 
 	/**
+	 * Counts of rows, usable and outdated rows of the availability table, for status and diagnostics.
+	 *
 	 * @return array{rows: int, usable: int, changed: int, role_limited: int}
 	 */
 	public static function getStats(): array {
 		global $wpdb;
 		$table = Schema::table();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names are interpolated, all values are passed through prepare()
 		$sql = $wpdb->prepare(
 			"SELECT COUNT(*) AS rows_total, SUM(computed_gen = gen AND calc_version = %d AND days IS NOT NULL AND computed_at >= %s) AS usable, SUM(computed_gen <> gen) AS changed, SUM(has_role_limit) AS role_limited FROM $table",
 			Calculator::VERSION,
 			gmdate( 'Y-m-d H:i:s', time() - Availability::getMaxAge() )
 		);
-		$row = $wpdb->get_row( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$row = $wpdb->get_row( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql was built with $wpdb->prepare() above
 
 		return [
 			'rows'         => (int) ( $row['rows_total'] ?? 0 ),
@@ -338,7 +351,7 @@ class Store {
 	 */
 	public static function getAllPairs(): array {
 		global $wpdb;
-		$rows = $wpdb->get_results( 'SELECT item_id, location_id FROM ' . Schema::table(), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results( 'SELECT item_id, location_id FROM ' . Schema::table(), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names are interpolated, all values are passed through prepare()
 
 		return array_map( fn( $row ) => [ (int) $row['item_id'], (int) $row['location_id'] ], $rows );
 	}

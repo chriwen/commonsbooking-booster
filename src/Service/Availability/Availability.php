@@ -12,6 +12,9 @@ use CommonsBooking\Service\Index\Backfill;
  * - {@see Calculator}: (re)computes pairs after the response, in cron runs or when a reader finds no usable row.
  * - {@see Maintenance}: cron jobs, verification and WP-CLI.
  *
+ * Booster off, index incomplete or filter commonsbooking_use_availability_cache = false: {@see self::isEnabled()}
+ * is false and every day is computed live like in the original version. Downgrade: only reads/writes the booster tables; an older version ignores them, `booster purge` removes them.
+ *
  * @see design/availability-precompute.md
  */
 class Availability {
@@ -64,6 +67,19 @@ class Availability {
 	}
 
 	/**
+	 * Number of days from one date to another. Both are taken at noon UTC, so daylight saving changes cannot
+	 * shift the result.
+	 *
+	 * @param string $from Y-m-d
+	 * @param string $to Y-m-d
+	 *
+	 * @return int negative if $to is before $from
+	 */
+	public static function daysBetween( string $from, string $to ): int {
+		return (int) round( ( strtotime( $to . ' 12:00 UTC' ) - strtotime( $from . ' 12:00 UTC' ) ) / DAY_IN_SECONDS );
+	}
+
+	/**
 	 * First and last precomputed day.
 	 *
 	 * @return array{0: string, 1: string} Y-m-d
@@ -84,6 +100,9 @@ class Availability {
 	}
 
 	/**
+	 * Maximum age of a stored row in seconds. Older rows are recomputed before they are used, to limit the
+	 * effect of changes that bypassed the hooks (direct SQL, imports).
+	 *
 	 * @return int seconds
 	 */
 	public static function getMaxAge(): int {

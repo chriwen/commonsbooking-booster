@@ -22,6 +22,8 @@ use WP_User;
  * ({@see AccessStore}). An admin gets the same access profile as a user with all roles of R: both may book every
  * timeframe of the pair. Roles are joined with commas ('' = no matching role), role names never contain commas.
  *
+ * Booster off: not loaded (no hooks, no cron, no queries). Downgrade: holds no data of its own.
+ *
  * @see design/role-restricted-availability.md
  */
 class AccessProfile {
@@ -97,6 +99,9 @@ class AccessProfile {
 	}
 
 	/**
+	 * Builds the access profile key from a list of roles: unique, sorted, comma separated.
+	 * Users with the same roles share one key and therefore one stored row per pair.
+	 *
 	 * @param string[] $roles
 	 *
 	 * @return string
@@ -109,6 +114,8 @@ class AccessProfile {
 	}
 
 	/**
+	 * Inverse of {@see self::fromRoles()}: the roles contained in an access profile key.
+	 *
 	 * @param string $accessProfile
 	 *
 	 * @return string[]
@@ -136,7 +143,7 @@ class AccessProfile {
 		try {
 			return $callback();
 		} finally {
-			$current_user = $previous; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+			$current_user = $previous; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restores the user that was current before running as the access profile
 		}
 	}
 
@@ -179,31 +186,12 @@ class AccessProfile {
 		}
 
 		Indexer::flush();
-		$table       = IndexSchema::table();
-		$relTable    = IndexSchema::relTable();
-		$itemIds     = implode( ',', array_unique( array_column( $wanted, 0 ) ) );
-		$locationIds = implode( ',', array_unique( array_column( $wanted, 1 ) ) );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- prepared, only integers
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT post_id, item_id, location_id, is_multi FROM $table
-				WHERE post_type = %s AND post_status IN ('publish', 'confirmed') AND has_role_limit = 1
-				AND ( is_multi = 1 OR ( item_id IN ($itemIds) AND location_id IN ($locationIds) ) )",
-				Timeframe::$postType
-			),
-			ARRAY_A
+		$found    = \CommonsBooking\Repository\Index::findRoleLimitedTimeframes(
+			array_unique( array_column( $wanted, 0 ) ),
+			array_unique( array_column( $wanted, 1 ) )
 		);
-
-		// timeframes with several items or locations: entities from the relation table
-		$entities = [];
-		$multiIds = array_map( 'intval', array_column( array_filter( $rows, fn( $row ) => (int) $row['is_multi'] === 1 ), 'post_id' ) );
-		if ( $multiIds ) {
-			foreach ( $wpdb->get_results( "SELECT post_id, entity_type, entity_id FROM $relTable WHERE post_id IN (" . implode( ',', $multiIds ) . ')', ARRAY_A ) as $rel ) {
-				$entities[ (int) $rel['post_id'] ][ $rel['entity_type'] ][] = (int) $rel['entity_id'];
-			}
-		}
-		// phpcs:enable
+		$rows     = $found['rows'];
+		$entities = $found['entities'];
 
 		$postIds = array_map( 'intval', array_column( $rows, 'post_id' ) );
 		if ( $postIds ) {

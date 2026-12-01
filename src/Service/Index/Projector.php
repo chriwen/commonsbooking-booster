@@ -14,6 +14,8 @@ use WP_Post;
  *
  * All methods are idempotent: projecting the same post twice yields the same rows.
  * If the post does not exist (anymore) or is not indexable, its rows are removed.
+ *
+ * Only reads posts and postmeta, only writes the index tables. Booster off: not loaded (no hooks, no cron, no queries).
  */
 class Projector {
 
@@ -125,7 +127,7 @@ class Projector {
 	 */
 	public static function load( int $postId ): ?array {
 		global $wpdb;
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names are interpolated, all values are passed through prepare()
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Schema::table() . ' WHERE post_id = %d', $postId ), ARRAY_A );
 		if ( ! $row ) {
 			return null;
@@ -148,9 +150,9 @@ class Projector {
 	/**
 	 * Fires {@see self::CHANGED_HOOK} if the projection of a post changed.
 	 *
-	 * @param int        $postId
-	 * @param array|null $old rows before the change
-	 * @param array|null $new rows after the change
+	 * @param int               $postId
+	 * @param array<mixed>|null $old rows before the change
+	 * @param array<mixed>|null $new rows after the change
 	 *
 	 * @return void
 	 */
@@ -172,7 +174,7 @@ class Projector {
 	/**
 	 * Comparable representation of rows, ignoring bookkeeping columns.
 	 *
-	 * @param array|null $data
+	 * @param array<mixed>|null $data
 	 *
 	 * @return string|null
 	 */
@@ -191,6 +193,8 @@ class Projector {
 	}
 
 	/**
+	 * Deletes the index row and the relation rows of a post.
+	 *
 	 * @param int $postId
 	 *
 	 * @return void
@@ -266,13 +270,15 @@ class Projector {
 	 * @param int $postId
 	 *
 	 * @return array|null null if the index is consistent, otherwise an array with 'expected' and 'actual'
+	 *
+	 * @return array<mixed>
 	 */
 	public static function diff( int $postId ): ?array {
 		global $wpdb;
 		$post     = get_post( $postId );
 		$expected = $post instanceof WP_Post ? self::buildRow( $post ) : null;
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names are interpolated, all values are passed through prepare()
 		$actualRow = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Schema::table() . ' WHERE post_id = %d', $postId ), ARRAY_A );
 		$actualRel = $wpdb->get_results( $wpdb->prepare( 'SELECT entity_type, entity_id FROM ' . Schema::relTable() . ' WHERE post_id = %d ORDER BY entity_type, entity_id', $postId ), ARRAY_A );
 		// phpcs:enable
@@ -325,8 +331,8 @@ class Projector {
 	/**
 	 * Writes a row and replaces its relation rows.
 	 *
-	 * @param array $row
-	 * @param array $rel
+	 * @param array<mixed> $row
+	 * @param array<mixed> $rel
 	 *
 	 * @return void
 	 */
@@ -352,10 +358,10 @@ class Projector {
 	 * Item / location matching mirrors the legacy SQL in {@see \CommonsBooking\Repository\Timeframe::getEntityQuery()}:
 	 * a post matches an item if the item is the single item-id OR part of the item-id-list (same for locations).
 	 *
-	 * @param array $row
-	 * @param array $meta
+	 * @param array<mixed> $row
+	 * @param array<mixed> $meta
 	 *
-	 * @return array [row, rel]
+	 * @return array<mixed> [row, rel]
 	 */
 	private static function fillTimeframe( array $row, array $meta ): array {
 		$row['type'] = (int) self::metaValue( $meta, 'type' );
@@ -414,10 +420,10 @@ class Projector {
 	/**
 	 * Fills the row for restrictions. 0 for item / location means "all".
 	 *
-	 * @param array $row
-	 * @param array $meta
+	 * @param array<mixed> $row
+	 * @param array<mixed> $meta
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function fillRestriction( array $row, array $meta ): array {
 		$row['item_id']           = (int) self::metaValue( $meta, RestrictionModel::META_ITEM_ID );
@@ -439,7 +445,7 @@ class Projector {
 	 *
 	 * @param int $postId
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function getMeta( int $postId ): array {
 		$meta = get_post_meta( $postId );
@@ -449,8 +455,8 @@ class Projector {
 	/**
 	 * Returns the first value of a meta key (like get_post_meta( ..., true )).
 	 *
-	 * @param array  $meta
-	 * @param string $key
+	 * @param array<mixed> $meta
+	 * @param string       $key
 	 *
 	 * @return mixed '' if not set
 	 */
@@ -464,9 +470,9 @@ class Projector {
 	/**
 	 * Union of the single id meta (all values, like the legacy SQL join) and the id list meta.
 	 *
-	 * @param array  $meta
-	 * @param string $singleKey
-	 * @param string $listKey
+	 * @param array<mixed> $meta
+	 * @param string       $singleKey
+	 * @param string       $listKey
 	 *
 	 * @return int[] unique, positive, sorted
 	 */
@@ -529,7 +535,7 @@ class Projector {
 	/**
 	 * Same semantics as {@see TimeframeModel::getGridSize()}.
 	 *
-	 * @param array $row
+	 * @param array<mixed> $row
 	 *
 	 * @return int|null
 	 */
@@ -551,6 +557,8 @@ class Projector {
 	}
 
 	/**
+	 * Converts a meta value to an unsigned smallint column value (0–65535), null if not numeric.
+	 *
 	 * @param mixed $value
 	 *
 	 * @return int|null
@@ -586,6 +594,8 @@ class Projector {
 	}
 
 	/**
+	 * Returns null for empty or zero dates, so they are stored as NULL instead of 0000-00-00.
+	 *
 	 * @param mixed $value
 	 *
 	 * @return string|null
@@ -612,7 +622,7 @@ class Projector {
 	/**
 	 * wpdb formats for a row.
 	 *
-	 * @param array $row
+	 * @param array<mixed> $row
 	 *
 	 * @return string[]
 	 */

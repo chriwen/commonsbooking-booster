@@ -19,14 +19,14 @@ class Item extends BookablePost {
 	/**
 	 * Returns all bookable timeframes for a specific location.
 	 *
-	 * @param $locationId
+	 * @param int  $locationId
 	 *
 	 * @param bool $asModel
 	 *
-	 * @return array
+	 * @return \CommonsBooking\Model\Timeframe[]
 	 * @throws Exception
 	 */
-	public function getBookableTimeframesByLocation( $locationId, bool $asModel = false ): array {
+	public function getBookableTimeframesByLocation( int $locationId, bool $asModel = false ): array {
 		return Timeframe::getBookableForCurrentUser(
 			[ $locationId ],
 			[ $this->ID ],
@@ -72,7 +72,7 @@ class Item extends BookablePost {
 	 * This function is not used anywhere yet.
 	 *
 	 * @deprecated since 2.11, removal in 2.12.
-	 * @return array
+	 * @return Restriction[]
 	 * @throws Exception
 	 */
 	public function getRestrictions(): array {
@@ -124,6 +124,11 @@ class Item extends BookablePost {
 
 	/**
 	 * Gets the closest Booking for a given Item.
+	 *
+	 * @since 2.11.4 Booster: with the index only the bookings with the latest start are loaded
+	 *               (Repository\Booking::getLatestPastConfirmed()) instead of all confirmed bookings of the pair, which
+	 *               exceeded the memory limit in vehicle_availability.json. Without index the original path runs, the
+	 *               result is identical.
 	 *
 	 * @return ?Booking the booking that is past and closest to the current time, null if no booking is present
 	 */

@@ -19,14 +19,14 @@ class Timeframe extends PostRepository {
 	/**
 	 * Returns only bookable timeframes.
 	 *
-	 * @param array       $locations
-	 * @param array       $items
+	 * @param int[]       $locations
+	 * @param int[]       $items
 	 * @param string|null $date
 	 * @param bool        $returnAsModel
-	 * @param $minTimestamp
-	 * @param array       $postStatus
+	 * @param int|null    $minTimestamp
+	 * @param string[]    $postStatus
 	 *
-	 * @return array
+	 * @return \WP_Post[]|\CommonsBooking\Model\Timeframe[]
 	 * @throws Exception
 	 */
 	public static function getBookable(
@@ -34,7 +34,7 @@ class Timeframe extends PostRepository {
 		array $items = [],
 		?string $date = null,
 		bool $returnAsModel = false,
-		$minTimestamp = null,
+		?int $minTimestamp = null,
 		array $postStatus = [ 'confirmed', 'unconfirmed', 'publish', 'inherit' ]
 	): array {
 		return self::get(
@@ -51,14 +51,14 @@ class Timeframe extends PostRepository {
 	/**
 	 * Returns only bookable timeframes for current user.
 	 *
-	 * @param array       $locations
-	 * @param array       $items
+	 * @param int[]       $locations
+	 * @param int[]       $items
 	 * @param string|null $date
 	 * @param bool        $returnAsModel
-	 * @param $minTimestamp
-	 * @param array       $postStatus
+	 * @param int|null    $minTimestamp
+	 * @param string[]    $postStatus
 	 *
-	 * @return array
+	 * @return \WP_Post[]|\CommonsBooking\Model\Timeframe[]
 	 * @throws Exception
 	 */
 	public static function getBookableForCurrentUser(
@@ -66,7 +66,7 @@ class Timeframe extends PostRepository {
 		array $items = [],
 		?string $date = null,
 		bool $returnAsModel = false,
-		$minTimestamp = null,
+		?int $minTimestamp = null,
 		array $postStatus = [ 'confirmed', 'unconfirmed', 'publish', 'inherit' ]
 	): array {
 
@@ -104,9 +104,12 @@ class Timeframe extends PostRepository {
 	 * TODO: Investigate
 	 *       This function is not based on the WP_Query class, probably because of performance reasons.
 	 *
-	 * @param array       $locations
-	 * @param array       $items
-	 * @param array       $types
+	 * @since 2.11.4 Booster: posts via {@see self::queryPosts()}: index if available, otherwise the original
+	 *               getPostIdsByType() + getPostsByBaseParams().
+	 *
+	 * @param int[]       $locations
+	 * @param int[]       $items
+	 * @param int[]       $types
 	 * @param string|null $date Date-String in format YYYY-mm-dd
 	 * @param bool        $returnAsModel if true, returns as custom wp-post model, if false, return wp-post or int array (defaults to false)
 	 * @param int|null    $minTimestamp
@@ -165,6 +168,9 @@ class Timeframe extends PostRepository {
 	 * item / location filter, restricted to posts with post_author = $authorId.
 	 * Uses the index if available, otherwise a query on posts + postmeta for the author's posts.
 	 *
+	 * @since 2.11.4 Booster: timeframes / bookings of one author for Booking::getForUser(), with the index or one SQL
+	 *               query on post_author.
+	 *
 	 * @param int      $authorId
 	 * @param int[]    $types
 	 * @param bool     $returnAsModel
@@ -195,15 +201,17 @@ class Timeframe extends PostRepository {
 			}
 			$posts = Index::loadPosts( Index::findPostIds( $criteria ) );
 		} else {
-			$postTypes = "'" . implode( "','", array_map( 'esc_sql', \CommonsBooking\Wordpress\CustomPostType\Timeframe::getSimilarPostTypes() ) ) . "'";
-			$typeList  = implode( ',', array_map( 'intval', $types ) );
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- post types are escaped, types cast to int
+			// no author filter in getPostIdsByType(), so a dedicated query; all values go through prepare()
+			$postTypes  = \CommonsBooking\Wordpress\CustomPostType\Timeframe::getSimilarPostTypes();
+			$typeList   = implode( ',', array_map( 'intval', $types ) );
+			$typeMarker = Index::placeholders( $postTypes );
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- types cast to int, post types are placeholders
 			$postIds = $wpdb->get_col(
 				$wpdb->prepare(
 					"SELECT DISTINCT p.ID FROM $wpdb->posts p
 					INNER JOIN $wpdb->postmeta pm ON pm.post_id = p.ID AND pm.meta_key = 'type' AND pm.meta_value IN ($typeList)
-					WHERE p.post_author = %d AND p.post_type IN ($postTypes)",
-					$authorId
+					WHERE p.post_author = %d AND p.post_type IN ($typeMarker)",
+					array_merge( [ $authorId ], $postTypes )
 				)
 			);
 			// phpcs:enable
@@ -229,6 +237,9 @@ class Timeframe extends PostRepository {
 	 * - $date without $minTimestamp: posts active on that day
 	 * - $minTimestamp without $maxTimestamp: posts ending at or after the start of that day (or open end)
 	 * - $minTimestamp and $maxTimestamp: posts overlapping the range
+	 *
+	 * @since 2.11.4 Booster: translates the date filters of get() and getInRange() into index criteria; without index
+	 *               the original queries run.
 	 *
 	 * @param int[]       $types
 	 * @param int[]       $items
@@ -260,7 +271,7 @@ class Timeframe extends PostRepository {
 			$criteria['start_min'] = 0;
 			$criteria['start_max'] = strtotime( $date . 'T23:59' );
 			$criteria['end_min']   = strtotime( $date );
-			$criteria['end_max']   = 3000000000;
+			$criteria['end_max']   = \CommonsBooking\Model\Restriction::NO_END_TIMESTAMP;
 		} elseif ( $minTimestamp && ! $maxTimestamp ) {
 			$criteria['end_min'] = Helper::getLastFullDayTimestamp( $minTimestamp );
 		} elseif ( $minTimestamp && $maxTimestamp ) {
@@ -274,9 +285,9 @@ class Timeframe extends PostRepository {
 	/**
 	 * Will get all timeframes in the database to perform mass operations on (like migrations).
 	 *
-	 * @param int   $page
-	 * @param int   $perPage
-	 * @param array $customArgs
+	 * @param int                  $page
+	 * @param int                  $perPage
+	 * @param array<string, mixed> $customArgs WP_Query compatible args array
 	 *
 	 * @return \stdClass Properties: array posts, int totalPosts, int totalPages, bool done
 	 * @throws Exception
@@ -327,15 +338,16 @@ class Timeframe extends PostRepository {
 	 * We need this for the Timeframe Export, so that it does not time out on large datasets.
 	 * This function is in general slower than the getInRange function. But it can be used in AJAX requests.
 	 *
-	 * @param int      $minTimestamp
-	 * @param int|null $maxTimestamp
-	 * @param int      $page
-	 * @param int      $perPage
-	 * @param array    $types
-	 * @param bool     $asModel
-	 * @param array    $customArgs
+	 * @param int                  $minTimestamp
+	 * @param int|null             $maxTimestamp
+	 * @param int                  $page
+	 * @param int                  $perPage
+	 * @param int[]                $types
+	 * @param string[]             $postStatus
+	 * @param bool                 $asModel
+	 * @param array<string, mixed> $customArgs WP_Query compatible args array
 	 *
-	 * @return array An array with the keys 'posts', 'totalPages' and 'done' (bool) to indicate if there are more posts to fetch
+	 * @return array{posts: int[]|\WP_Post[]|\CommonsBooking\Model\Timeframe[], totalPages: int, totalPosts: int, done: bool} An array with the keys 'posts', 'totalPages' and 'done' (bool) to indicate if there are more posts to fetch
 	 */
 	public static function getInRangePaginated(
 		int $minTimestamp,
@@ -349,7 +361,7 @@ class Timeframe extends PostRepository {
 			\CommonsBooking\Wordpress\CustomPostType\Timeframe::REPAIR_ID,
 			\CommonsBooking\Wordpress\CustomPostType\Timeframe::OFF_HOLIDAYS_ID,
 		],
-		$postStatus = [ 'confirmed', 'unconfirmed', 'canceled', 'publish', 'inherit' ],
+		array $postStatus = [ 'confirmed', 'unconfirmed', 'canceled', 'publish', 'inherit' ],
 		bool $asModel = false,
 		array $customArgs = []
 	): array {
@@ -432,16 +444,16 @@ class Timeframe extends PostRepository {
 	 *
 	 * Why? It's because of performance. We use the ids as base set for following filter queries.
 	 *
-	 * @param array $types the types of timeframes to return, will return default set when not set
-	 * @param array $items the items that the timeframes should be applicable to, will return all if not set
-	 * @param array $locations the locations that the timeframes should be applicable to, will return all if not set
+	 * @param int[] $types the types of timeframes to return, will return default set when not set
+	 * @param int[] $items the items that the timeframes should be applicable to, will return all if not set
+	 * @param int[] $locations the locations that the timeframes should be applicable to, will return all if not set
 	 *
 	 * @since 2.9.0 Supports now single and multi selection for items and locations
 	 *
-	 * @return string[]|int[]
+	 * @return int[]
 	 * @throws \CommonsBooking\Psr\Cache\InvalidArgumentException
 	 */
-	public static function getPostIdsByType( array $types = [], array $items = [], array $locations = [] ) {
+	public static function getPostIdsByType( array $types = [], array $items = [], array $locations = [] ): array {
 
 		if ( ! count( $types ) ) {
 			$types = [
@@ -469,6 +481,10 @@ class Timeframe extends PostRepository {
 			$locations = commonsbooking_sanitizeArrayorString( $locations, 'intval' );
 			$types     = commonsbooking_sanitizeArrayorString( $types, 'intval' );
 
+			/**
+			 * @var array<int, int> $items
+			 * @var array<int, int> $locations
+			 */
 			$itemQuery = '';
 			if ( count( $items ) > 0 ) {
 				$itemQuery = self::getEntityQuery(
@@ -525,7 +541,7 @@ class Timeframe extends PostRepository {
 				$customId
 			);
 
-			return $postIds;
+			return array_map( 'intval', $postIds );
 		}
 	}
 
@@ -533,6 +549,12 @@ class Timeframe extends PostRepository {
 	 * Returns entity query as join statement, which considers single and multi selection.
 	 *
 	 * @since 2.9.0 Supports now single and multi selection for items and locations
+	 *
+	 * @param string $joinAlias
+	 * @param string $table_postmeta
+	 * @param int[]  $entities
+	 * @param string $singleEntityKey
+	 * @param string $multiEntityKey
 	 *
 	 * @return string join statement
 	 */
@@ -569,10 +591,10 @@ class Timeframe extends PostRepository {
 	 * @param string|null $date
 	 * @param int|null    $minTimestamp
 	 * @param int|null    $maxTimestamp
-	 * @param array       $postIds
-	 * @param array       $postStatus
+	 * @param int[]       $postIds
+	 * @param string[]    $postStatus
 	 *
-	 * @return array
+	 * @return \WP_Post[]
 	 */
 	private static function getPostsByBaseParams( ?string $date, ?int $minTimestamp, ?int $maxTimestamp, array $postIds, array $postStatus ): array {
 		$cacheItem = Plugin::getCacheItem();
@@ -733,10 +755,10 @@ class Timeframe extends PostRepository {
 	/**
 	 * Wrapper function for all filters.
 	 *
-	 * @param array       $posts
+	 * @param \WP_Post[]  $posts
 	 * @param string|null $date
 	 *
-	 * @return array
+	 * @return \WP_Post[]
 	 */
 	private static function filterTimeframes( array $posts, ?string $date ): array {
 		// Filter by configured days
@@ -751,10 +773,10 @@ class Timeframe extends PostRepository {
 	 * Why? Because you can define days for your timeframe. Here's the point where we make sure, that only these days
 	 *      are taken into account.
 	 *
-	 * @param array       $posts
+	 * @param \WP_Post[]  $posts
 	 * @param string|null $date string format: YYYY-mm-dd
 	 *
-	 * @return array
+	 * @return \WP_Post[]
 	 * @throws \CommonsBooking\Psr\Cache\InvalidArgumentException
 	 */
 	private static function filterTimeframesByConfiguredDays( array $posts, ?string $date ): array {
@@ -790,11 +812,11 @@ class Timeframe extends PostRepository {
 	 * Filters timeframes from array, which aren't bookable because of the max booking days in
 	 * advance setting.
 	 *
-	 * @param $posts
+	 * @param \WP_Post[] $posts
 	 *
-	 * @return array
+	 * @return \WP_Post[]
 	 */
-	private static function filterTimeframesByMaxBookingDays( $posts ): array {
+	private static function filterTimeframesByMaxBookingDays( array $posts ): array {
 		return array_filter(
 			$posts,
 			function ( $post ) {
@@ -819,11 +841,11 @@ class Timeframe extends PostRepository {
 	 * Filters timeframes from array,
 	 * removes timeframes which are not bookable by current user
 	 *
-	 * @param $posts
+	 * @param \WP_Post[]|\CommonsBooking\Model\Timeframe[] $posts
 	 *
-	 * @return array
+	 * @return \WP_Post[]|\CommonsBooking\Model\Timeframe[]
 	 */
-	private static function filterTimeframesForCurrentUser( $posts ): array {
+	private static function filterTimeframesForCurrentUser( array $posts ): array {
 		return array_filter(
 			$posts,
 			function ( $post ) {
@@ -879,7 +901,7 @@ class Timeframe extends PostRepository {
 	 *
 	 * @throws Exception
 	 */
-	private static function castPostsToModels( &$posts ) {
+	private static function castPostsToModels( &$posts ): void {
 		foreach ( $posts as &$post ) {
 			// If we have a standard timeframe
 			if ( $post->post_type == \CommonsBooking\Wordpress\CustomPostType\Timeframe::getPostType() ) {
@@ -942,20 +964,23 @@ class Timeframe extends PostRepository {
 	 * Why? We often need timeframes for a specific timerange. For example in the calendar the default range is
 	 *      three months. Another example is the table view.
 	 *
-	 * @param $minTimestamp
-	 * @param $maxTimestamp
+	 * @since 2.11.4 Booster: posts via {@see self::queryPosts()}: index if available, otherwise the original
+	 *               getPostIdsByType() + getPostsByBaseParams().
+	 *
+	 * @param int      $minTimestamp
+	 * @param int      $maxTimestamp
 	 * @param int[]    $locations
 	 * @param int[]    $items
-	 * @param array    $types
+	 * @param int[]    $types
 	 * @param bool     $returnAsModel
 	 * @param string[] $postStatus
 	 *
-	 * @return array
+	 * @return \WP_Post[]|\CommonsBooking\Model\Timeframe[]
 	 * @throws Exception
 	 */
 	public static function getInRange(
-		$minTimestamp,
-		$maxTimestamp,
+		int $minTimestamp,
+		int $maxTimestamp,
 		array $locations = [],
 		array $items = [],
 		array $types = [],
@@ -999,20 +1024,20 @@ class Timeframe extends PostRepository {
 	/**
 	 * Returns timeframes in explicit timerange that are bookable by the current user.
 	 *
-	 * @param $minTimestamp
-	 * @param $maxTimestamp
+	 * @param int      $minTimestamp
+	 * @param int      $maxTimestamp
 	 * @param int[]    $locations
 	 * @param int[]    $items
-	 * @param array    $types
+	 * @param int[]    $types
 	 * @param bool     $returnAsModel
 	 * @param string[] $postStatus
 	 *
-	 * @return array
+	 * @return \WP_Post[]|\CommonsBooking\Model\Timeframe[]
 	 * @throws Exception
 	 */
 	public static function getInRangeForCurrentUser(
-		$minTimestamp,
-		$maxTimestamp,
+		int $minTimestamp,
+		int $maxTimestamp,
 		array $locations = [],
 		array $items = [],
 		array $types = [],

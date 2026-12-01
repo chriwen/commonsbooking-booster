@@ -234,7 +234,7 @@ class OccupancyPlan {
 	}
 
 	/**
-	 * @return array saved selection of the current user {@see self::USER_META}
+	 * @return array<mixed> saved selection of the current user {@see self::USER_META}
 	 */
 	private static function savedState(): array {
 		$saved = get_user_meta( get_current_user_id(), self::USER_META, true );
@@ -245,9 +245,9 @@ class OccupancyPlan {
 	/**
 	 * Remembers the selection per view (not the start date, which follows today).
 	 *
-	 * @param array  $saved
-	 * @param string $view
-	 * @param array  $state
+	 * @param array<mixed> $saved
+	 * @param string       $view
+	 * @param array<mixed> $state
 	 *
 	 * @return void
 	 */
@@ -328,7 +328,7 @@ class OccupancyPlan {
 	 * Attributes: view (location|item), location / item (ids, comma separated), days, zoom, canceled (0|1),
 	 * tabs (0|1), lock (0|1: fixed selection), align (wide|full).
 	 *
-	 * @param array|string $atts
+	 * @param array<mixed>|string $atts
 	 *
 	 * @return string
 	 */
@@ -416,7 +416,7 @@ class OccupancyPlan {
 	/**
 	 * Renders the plan.
 	 *
-	 * @param array $context frontend (bool), base (url of the page), prefix (of the request parameters),
+	 * @param array<mixed> $context frontend (bool), base (url of the page), prefix (of the request parameters),
 	 *                       defaults (shortcode attributes), tabs (bool), lock (bool: view and selection fixed by
 	 *                       the defaults), align (wide|full)
 	 *
@@ -558,8 +558,8 @@ class OccupancyPlan {
 	/**
 	 * Link to the plan in the given context.
 	 *
-	 * @param array $context
-	 * @param array $args plan parameters without prefix (view, location, item, cat, from, days, zoom, canceled)
+	 * @param array<mixed> $context
+	 * @param array<mixed> $args plan parameters without prefix (view, location, item, cat, from, days, zoom, canceled)
 	 *
 	 * @return string
 	 */
@@ -573,7 +573,7 @@ class OccupancyPlan {
 	}
 
 	/**
-	 * @param array $context
+	 * @param array<mixed> $context
 	 *
 	 * @return string css class of buttons: WordPress admin buttons in the backend, own style in the frontend
 	 */
@@ -605,8 +605,8 @@ class OccupancyPlan {
 	}
 
 	/**
-	 * @param array  $context
-	 * @param string $view
+	 * @param array<mixed> $context
+	 * @param string       $view
 	 *
 	 * @return void
 	 */
@@ -624,8 +624,8 @@ class OccupancyPlan {
 	}
 
 	/**
-	 * @param array              $context
-	 * @param array              $state current query args
+	 * @param array<mixed>       $context
+	 * @param array<mixed>       $state current query args
 	 * @param array<int, string> $choices locations or items offered in the search field
 	 * @param array<int, string> $allowed all locations or items the user may see (titles of the selection)
 	 * @param string             $taxonomy category taxonomy of the rows
@@ -817,8 +817,8 @@ class OccupancyPlan {
 	}
 
 	/**
-	 * @param array $groups one per selected location or item: id, title, edit_url, plan {@see Plan::build()}
-	 * @param int   $dayWidth px
+	 * @param array<mixed> $groups one per selected location or item: id, title, edit_url, plan {@see Plan::build()}
+	 * @param int          $dayWidth px
 	 *
 	 * @return void
 	 */
@@ -861,9 +861,9 @@ class OccupancyPlan {
 	/**
 	 * Rows of one selected location or item, with a heading line if several are selected.
 	 *
-	 * @param array $group
-	 * @param int   $dayWidth
-	 * @param bool  $withHeading
+	 * @param array<mixed> $group
+	 * @param int          $dayWidth
+	 * @param bool         $withHeading
 	 *
 	 * @return void
 	 */
@@ -903,8 +903,8 @@ class OccupancyPlan {
 	 * Heading of a location (item view: item) when several are shown: name, collapse toggle, number of rows and
 	 * conflicts, "only this" button. Collapsing is done by the script and only changes the view.
 	 *
-	 * @param array $group
-	 * @param bool  $itemView
+	 * @param array<mixed> $group
+	 * @param bool         $itemView
 	 *
 	 * @return void
 	 */
@@ -970,15 +970,15 @@ class OccupancyPlan {
 	}
 
 	/**
-	 * @param array       $plan
-	 * @param int         $dayWidth
-	 * @param string      $labelHtml escaped html
-	 * @param int         $lanes
-	 * @param array       $segments
-	 * @param string|null $windowEnd Y-m-d
-	 * @param string      $class
-	 * @param int         $rowId 0 = station row
-	 * @param int         $groupId selected location or item the row belongs to
+	 * @param array<mixed> $plan
+	 * @param int          $dayWidth
+	 * @param string       $labelHtml escaped html
+	 * @param int          $lanes
+	 * @param array<mixed> $segments
+	 * @param string|null  $windowEnd Y-m-d
+	 * @param string       $class
+	 * @param int          $rowId 0 = station row
+	 * @param int          $groupId selected location or item the row belongs to
 	 *
 	 * @return void
 	 */
@@ -995,9 +995,9 @@ class OccupancyPlan {
 	}
 
 	/**
-	 * @param array $plan
-	 * @param int   $dayWidth
-	 * @param array $segment
+	 * @param array<mixed> $plan
+	 * @param int          $dayWidth
+	 * @param array<mixed> $segment
 	 *
 	 * @return void
 	 */
@@ -1112,9 +1112,9 @@ class OccupancyPlan {
 	 * Detail panel, tooltip and configuration of the script. The details of all posts are embedded as JSON (only what the user may see
 	 * anyway); day explanations are loaded via AJAX.
 	 *
-	 * @param array  $context
-	 * @param array  $groups
-	 * @param string $view
+	 * @param array<mixed> $context
+	 * @param array<mixed> $groups
+	 * @param string       $view
 	 *
 	 * @return void
 	 */

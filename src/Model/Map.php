@@ -19,9 +19,12 @@ class Map extends CustomPost {
 	 * attaches start / enddate of the bookable timeframe to the item
 	 * Fetches location & item metadata to be displayed on the map
 	 *
-	 * @param $mapItemTerms array of term ids
+	 * @since 2.11.4 Booster: loads items, bookable timeframes of all pairs, terms and preview images in bulk instead of
+	 *               per location / pair, same result. Also active without the booster.
 	 *
-	 * @return array with postIDs as keys for an array with location data relevant for this map
+	 * @param array<int, int> $mapItemTerms array of term ids
+	 *
+	 * @return array<int, array<string, mixed>> with postIDs as keys for an array with location data relevant for this map
 	 * @throws Exception
 	 */
 	public function get_locations( array $mapItemTerms ): array {
@@ -192,6 +195,9 @@ class Map extends CustomPost {
 	 * per pair: bookable timeframes only have single item / location ids (lists are removed on save for this type),
 	 * and all filters of the repository work per timeframe.
 	 *
+	 * @since 2.11.4 Booster: bookable timeframes of all pairs with one query instead of one per pair. Also active
+	 *               without the booster.
+	 *
 	 * @param int[] $locationIds
 	 * @param int[] $itemIds
 	 *
@@ -219,12 +225,12 @@ class Map extends CustomPost {
 	/**
 	 * recursive clean up of location data entries
 	 *
-	 * @param $value
-	 * @param $linebreak_replacement
+	 * @param string|array<mixed>|null $value
+	 * @param string                   $linebreak_replacement
 	 *
 	 * @return mixed|string|string[]|null
 	 */
-	public static function cleanup_location_data_entry( $value, $linebreak_replacement ) {
+	public static function cleanup_location_data_entry( $value, string $linebreak_replacement ) {
 
 		if ( is_string( $value ) ) {
 			$value = wp_strip_all_tags( $value ); // strip all tags
@@ -244,12 +250,12 @@ class Map extends CustomPost {
 	/**
 	 * clean up the location data
 	 *
-	 * @param $locations
-	 * @param $linebreak_replacement
+	 * @param array<int, array<string, mixed>> $locations
+	 * @param string                           $linebreak_replacement
 	 *
-	 * @return mixed
+	 * @return array<int, array<string, mixed>>
 	 */
-	public static function cleanup_location_data( $locations, $linebreak_replacement ) {
+	public static function cleanup_location_data( array $locations, string $linebreak_replacement ): array {
 		foreach ( $locations as &$location ) {
 			$location = self::cleanup_location_data_entry( $location, $linebreak_replacement );
 		}

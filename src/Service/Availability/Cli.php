@@ -12,12 +12,16 @@ use WP_CLI;
  *     wp commonsbooking availability status
  *     wp commonsbooking availability rebuild
  *     wp commonsbooking availability verify --repair
+ *
+ * Only registered while the booster is on. Downgrade: only touches the booster tables.
  */
 class Cli {
 
 	/**
 	 * Shows the state of the precomputed availability.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand status
 	 */
 	public function status( $args, $assocArgs ): void {
@@ -40,6 +44,8 @@ class Cli {
 	/**
 	 * Creates rows for all pairs and computes them.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand rebuild
 	 */
 	public function rebuild( $args, $assocArgs ): void {
@@ -74,6 +80,8 @@ class Cli {
 	 * [--repair]
 	 * : Recompute pairs with differences.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand verify
 	 */
 	public function verify( $args, $assocArgs ): void {
@@ -103,6 +111,8 @@ class Cli {
 	/**
 	 * Drops the tables. Map and items table compute live until the next rebuild.
 	 *
+	 * @param array<int, string>    $args
+	 * @param array<string, string> $assocArgs
 	 * @subcommand drop
 	 */
 	public function drop( $args, $assocArgs ): void {

@@ -15,6 +15,9 @@ use CommonsBooking\Wordpress\CustomPostType\Timeframe as TimeframeCPT;
  *
  * Works on postmeta. If the booster index is available, it is only used to find the candidate post ids faster.
  *
+ * Active with and without the booster (part of the booster update, read-only). Without the index the candidates
+ * are found with postmeta queries. Downgrade: writes nothing, nothing to clean up.
+ *
  * @see design/zugeordnete-zeitrahmen.md
  */
 class AssignedTimeframes {
@@ -54,6 +57,8 @@ class AssignedTimeframes {
 	 * start (int|null), end (int|null = open end), repetition, weekdays (int[], 1 = Monday), manual_dates (Y-m-d),
 	 * grid (full|slot|hourly|null), start_time, end_time (H:i|null), items / locations ({@see self::assignment()}),
 	 * effective_at (ids of the other side at which the entry is effective), effective (bool), group, can_edit, hint.
+	 *
+	 * @return array<mixed>
 	 */
 	public static function forItem( int $itemId, ?int $now = null ): array {
 		return self::forEntity( 'item', $itemId, $now );
@@ -66,17 +71,24 @@ class AssignedTimeframes {
 	 * @param int|null $now timestamp used for grouping (default: current local time)
 	 *
 	 * @return array{groups: array<string, array[]>, counterparts: int[]}
+	 *
+	 * @return array<mixed>
 	 */
 	public static function forLocation( int $locationId, ?int $now = null ): array {
 		return self::forEntity( 'location', $locationId, $now );
 	}
 
 	/**
+	 * Collects all timeframes and restrictions that affect one item or location, sorted into the groups
+	 * current / future / expired. Shared implementation of {@see self::forItem()} and {@see self::forLocation()}.
+	 *
 	 * @param string   $entity 'item' or 'location'
 	 * @param int      $entityId
 	 * @param int|null $now
 	 *
 	 * @return array{groups: array<string, array[]>, counterparts: int[]}
+	 *
+	 * @return array<mixed>
 	 */
 	private static function forEntity( string $entity, int $entityId, ?int $now ): array {
 		$now        = $now ?? current_time( 'timestamp' );
@@ -157,6 +169,8 @@ class AssignedTimeframes {
 	 * @param int|null       $now timestamp used for grouping (default: current local time)
 	 *
 	 * @return array{groups: array<string, array[]>, items: int[], locations: int[]} items / locations: those of the timeframe
+	 *
+	 * @return array<mixed>
 	 */
 	public static function forTimeframe( TimeframeModel $timeframe, ?int $now = null ): array {
 		$now        = $now ?? current_time( 'timestamp' );
@@ -281,7 +295,7 @@ class AssignedTimeframes {
 		);
 		// phpcs:enable
 
-		return array_map( 'intval', $wpdb->get_col( $sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return array_map( 'intval', $wpdb->get_col( $sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql was built with $wpdb->prepare() above
 	}
 
 	/**
@@ -300,13 +314,7 @@ class AssignedTimeframes {
 		global $wpdb;
 
 		if ( Index::isAvailable() ) {
-			$column = $entity === 'item' ? 'item_id' : 'location_id';
-			$table  = IndexSchema::table();
-
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table and column are fixed
-			$sql = $wpdb->prepare( "SELECT post_id FROM $table WHERE post_type = %s AND post_status = 'publish' AND $column IN (0, %d) ORDER BY post_id", RestrictionCPT::$postType, $entityId );
-
-			return array_map( 'intval', $wpdb->get_col( $sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			return Index::findRestrictionIds( $entity, $entityId );
 		}
 
 		$metaKey = $entity === 'item' ? RestrictionModel::META_ITEM_ID : RestrictionModel::META_LOCATION_ID;
@@ -321,7 +329,7 @@ class AssignedTimeframes {
 			(string) $entityId
 		);
 
-		return array_map( 'intval', $wpdb->get_col( $sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return array_map( 'intval', $wpdb->get_col( $sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql was built with $wpdb->prepare() above
 	}
 
 	/**
@@ -358,6 +366,9 @@ class AssignedTimeframes {
 	}
 
 	/**
+	 * Builds the display entry of one timeframe for the item or location: assignment, group, repetition,
+	 * times and whether it is effective here (a timeframe only controls an item at the locations selected with it).
+	 *
 	 * @param TimeframeModel $timeframe
 	 * @param string         $entity
 	 * @param int            $entityId
@@ -366,6 +377,8 @@ class AssignedTimeframes {
 	 * @param int            $todayEnd
 	 *
 	 * @return array|null null if the timeframe does not concern the entity
+	 *
+	 * @return array<mixed>
 	 */
 	private static function buildTimeframeEntry( TimeframeModel $timeframe, string $entity, int $entityId, array $counterparts, int $todayStart, int $todayEnd ): ?array {
 		$type = $timeframe->getType();
@@ -392,13 +405,13 @@ class AssignedTimeframes {
 	 * Builds the entry array of a timeframe (shared by the item / location overview and {@see self::forTimeframe()}).
 	 *
 	 * @param TimeframeModel $timeframe
-	 * @param array          $items       {@see self::assignment()}
-	 * @param array          $locations   {@see self::assignment()}
+	 * @param array<mixed>   $items       {@see self::assignment()}
+	 * @param array<mixed>   $locations   {@see self::assignment()}
 	 * @param int[]          $effectiveAt
 	 * @param int            $todayStart
 	 * @param int            $todayEnd
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function timeframeEntry( TimeframeModel $timeframe, array $items, array $locations, array $effectiveAt, int $todayStart, int $todayEnd ): array {
 		$type     = $timeframe->getType();
@@ -445,6 +458,8 @@ class AssignedTimeframes {
 	 * @param int              $todayEnd
 	 *
 	 * @return array|null
+	 *
+	 * @return array<mixed>
 	 */
 	private static function buildRestrictionEntry( RestrictionModel $restriction, string $entity, int $entityId, array $counterparts, int $todayStart, int $todayEnd ): ?array {
 		$itemId     = intval( $restriction->getMeta( RestrictionModel::META_ITEM_ID ) );
@@ -542,6 +557,9 @@ class AssignedTimeframes {
 	}
 
 	/**
+	 * Restrictions store one item or location id; 0 means "all". Converts it to the assignment format of
+	 * timeframes so both kinds of entries can be rendered the same way.
+	 *
 	 * @param int $id 0 = all
 	 *
 	 * @return array{mode: string, ids: int[], category_ids: int[]}
@@ -555,6 +573,9 @@ class AssignedTimeframes {
 	}
 
 	/**
+	 * Sorts a validity period into the group expired, future or current, relative to today.
+	 * Open start or end (null) counts as unlimited in that direction.
+	 *
 	 * @param int|null $start
 	 * @param int|null $end null = open end
 	 * @param int      $todayStart
@@ -574,6 +595,8 @@ class AssignedTimeframes {
 	}
 
 	/**
+	 * End date of the timeframe as timestamp, null if the timeframe has no end date.
+	 *
 	 * @param TimeframeModel $timeframe
 	 *
 	 * @return int|null null = open end
@@ -585,6 +608,9 @@ class AssignedTimeframes {
 	}
 
 	/**
+	 * Normalizes a stored time (12 h or 24 h format) to "H:i" for display.
+	 * Unparsable values are returned unchanged, so the admin still sees what is stored.
+	 *
 	 * @param mixed $time e.g. '8:00 AM' or '08:00'
 	 *
 	 * @return string|null H:i
