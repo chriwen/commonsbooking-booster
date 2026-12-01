@@ -67,6 +67,19 @@ class Availability {
 	}
 
 	/**
+	 * Number of days from one date to another. Both are taken at noon UTC, so daylight saving changes cannot
+	 * shift the result.
+	 *
+	 * @param string $from Y-m-d
+	 * @param string $to Y-m-d
+	 *
+	 * @return int negative if $to is before $from
+	 */
+	public static function daysBetween( string $from, string $to ): int {
+		return (int) round( ( strtotime( $to . ' 12:00 UTC' ) - strtotime( $from . ' 12:00 UTC' ) ) / DAY_IN_SECONDS );
+	}
+
+	/**
 	 * First and last precomputed day.
 	 *
 	 * @return array{0: string, 1: string} Y-m-d

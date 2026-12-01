@@ -257,19 +257,9 @@ class Maintenance {
 	 * @return array<int, array{0:int,1:int}>
 	 */
 	public static function getBookablePairs(): array {
-		global $wpdb;
 		[ $from ] = Availability::getHorizon();
-		$table    = IndexSchema::table();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only table names are interpolated, all values are passed through prepare()
-		$sql  = $wpdb->prepare(
-			"SELECT DISTINCT item_id, location_id FROM $table WHERE post_type = %s AND type = %d AND post_status = 'publish' AND item_id IS NOT NULL AND location_id IS NOT NULL AND (end_ts IS NULL OR end_ts >= %d)",
-			Timeframe::$postType,
-			Timeframe::BOOKABLE_ID,
-			strtotime( $from )
-		);
-		$rows = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql was built with $wpdb->prepare() above
 
-		return array_map( fn( $row ) => [ (int) $row['item_id'], (int) $row['location_id'] ], $rows );
+		return \CommonsBooking\Repository\Index::findBookablePairs( strtotime( $from ) );
 	}
 
 	/**

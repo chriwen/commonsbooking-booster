@@ -201,15 +201,17 @@ class Timeframe extends PostRepository {
 			}
 			$posts = Index::loadPosts( Index::findPostIds( $criteria ) );
 		} else {
-			$postTypes = "'" . implode( "','", array_map( 'esc_sql', \CommonsBooking\Wordpress\CustomPostType\Timeframe::getSimilarPostTypes() ) ) . "'";
-			$typeList  = implode( ',', array_map( 'intval', $types ) );
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- post types are escaped, types cast to int
+			// no author filter in getPostIdsByType(), so a dedicated query; all values go through prepare()
+			$postTypes  = \CommonsBooking\Wordpress\CustomPostType\Timeframe::getSimilarPostTypes();
+			$typeList   = implode( ',', array_map( 'intval', $types ) );
+			$typeMarker = Index::placeholders( $postTypes );
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- types cast to int, post types are placeholders
 			$postIds = $wpdb->get_col(
 				$wpdb->prepare(
 					"SELECT DISTINCT p.ID FROM $wpdb->posts p
 					INNER JOIN $wpdb->postmeta pm ON pm.post_id = p.ID AND pm.meta_key = 'type' AND pm.meta_value IN ($typeList)
-					WHERE p.post_author = %d AND p.post_type IN ($postTypes)",
-					$authorId
+					WHERE p.post_author = %d AND p.post_type IN ($typeMarker)",
+					array_merge( [ $authorId ], $postTypes )
 				)
 			);
 			// phpcs:enable
@@ -269,7 +271,7 @@ class Timeframe extends PostRepository {
 			$criteria['start_min'] = 0;
 			$criteria['start_max'] = strtotime( $date . 'T23:59' );
 			$criteria['end_min']   = strtotime( $date );
-			$criteria['end_max']   = 3000000000;
+			$criteria['end_max']   = \CommonsBooking\Model\Restriction::NO_END_TIMESTAMP;
 		} elseif ( $minTimestamp && ! $maxTimestamp ) {
 			$criteria['end_min'] = Helper::getLastFullDayTimestamp( $minTimestamp );
 		} elseif ( $minTimestamp && $maxTimestamp ) {

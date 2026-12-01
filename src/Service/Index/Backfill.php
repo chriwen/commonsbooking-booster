@@ -167,7 +167,7 @@ class Backfill {
 
 		$cursor     = (int) get_option( self::CURSOR_OPTION, 0 );
 		$postTypes  = Projector::getPostTypes();
-		$typeMarker = implode( ',', array_fill( 0, count( $postTypes ), '%s' ) );
+		$typeMarker = \CommonsBooking\Repository\Index::placeholders( $postTypes );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- only table names are interpolated; the IN list consists of placeholders filled by prepare()
 		$sql     = $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE ID > %d AND post_type IN ($typeMarker) ORDER BY ID ASC LIMIT %d", array_merge( [ $cursor ], $postTypes, [ $batchSize ] ) );

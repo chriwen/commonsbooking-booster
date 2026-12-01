@@ -238,30 +238,11 @@ class SlotReader {
 	 *                                            locations is involved (not precomputed)
 	 */
 	private static function getPairs( array $items, array $locations, int $startTimestamp, int $endTimestamp ): ?array {
-		global $wpdb;
-		$table    = IndexSchema::table();
-		$relTable = IndexSchema::relTable();
-		$itemList = implode( ',', $items );
-
-		$common = $wpdb->prepare(
-			"i.post_type = %s AND i.type = %d AND i.post_status IN ('publish', 'confirmed') AND (i.start_ts IS NULL OR i.start_ts <= %d) AND (i.end_ts IS NULL OR i.end_ts >= %d)",
-			\CommonsBooking\Wordpress\CustomPostType\Timeframe::$postType,
-			\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKABLE_ID,
-			$endTimestamp,
-			$startTimestamp
-		);
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- prepared above, only integers
-		$multi = $wpdb->get_var(
-			"SELECT 1 FROM $table i INNER JOIN $relTable r ON r.post_id = i.post_id AND r.entity_type = 'item' AND r.entity_id IN ($itemList)
-			WHERE i.is_multi = 1 AND $common LIMIT 1"
-		);
-		if ( $multi ) {
+		$found = Index::findBookableRowsOfItems( $items, $startTimestamp, $endTimestamp );
+		if ( $found['multi'] ) {
 			return null;
 		}
-
-		$rows = $wpdb->get_results( "SELECT DISTINCT i.item_id, i.location_id, i.is_multi FROM $table i WHERE i.item_id IN ($itemList) AND $common", ARRAY_A );
-		// phpcs:enable
+		$rows = $found['rows'];
 
 		$pairs = [];
 		foreach ( $rows as $row ) {

@@ -195,7 +195,7 @@ class Diagnostics {
 		global $wpdb;
 		$table      = IndexSchema::table();
 		$postTypes  = Projector::getPostTypes();
-		$typeMarker = implode( ',', array_fill( 0, count( $postTypes ), '%s' ) );
+		$typeMarker = \CommonsBooking\Repository\Index::placeholders( $postTypes );
 
 		$types = array_fill_keys(
 			$postTypes,
@@ -248,7 +248,7 @@ class Diagnostics {
 		// cancellations do not update the modification date (direct SQL), they store a cancellation time
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- only table names are interpolated, all values are passed through prepare()
 		$byModified = $wpdb->get_col(
-			$wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'cb_booking' AND post_status <> 'auto-draft' ORDER BY post_modified_gmt DESC, ID DESC LIMIT %d", $limit )
+			$wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_status <> 'auto-draft' ORDER BY post_modified_gmt DESC, ID DESC LIMIT %d", \CommonsBooking\Wordpress\CustomPostType\Booking::$postType, $limit )
 		);
 		$byCancel   = $wpdb->get_col(
 			$wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'cancellation_time' ORDER BY CAST(meta_value AS UNSIGNED) DESC LIMIT %d", $limit )
@@ -276,8 +276,8 @@ class Diagnostics {
 				// stored as local time "timestamp" (current_time( 'timestamp' ))
 				$changed = max( $changed, $cancelled - (int) ( (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) );
 			}
-			$itemId     = (int) ( $row['item_id'] ?: get_post_meta( $id, 'item-id', true ) );
-			$locationId = (int) ( $row['location_id'] ?: get_post_meta( $id, 'location-id', true ) );
+			$itemId     = (int) ( $row['item_id'] ?: get_post_meta( $id, \CommonsBooking\Model\Timeframe::META_ITEM_ID, true ) );
+			$locationId = (int) ( $row['location_id'] ?: get_post_meta( $id, \CommonsBooking\Model\Timeframe::META_LOCATION_ID, true ) );
 			$start      = $row['start_ts'] !== null ? (int) $row['start_ts'] : (int) get_post_meta( $id, 'repetition-start', true );
 			$end        = $row['end_ts'] !== null ? (int) $row['end_ts'] : (int) get_post_meta( $id, 'repetition-end', true );
 

@@ -295,7 +295,7 @@ class Reader {
 
 		$facts = [];
 		foreach ( $needed as $date ) {
-			$offset         = (int) round( ( strtotime( $date . ' 12:00 UTC' ) - strtotime( $from . ' 12:00 UTC' ) ) / DAY_IN_SECONDS );
+			$offset         = Availability::daysBetween( $from, $date );
 			$facts[ $date ] = DayFacts::fromFlags( $computed['flags'][ $offset ] ?? 0 );
 		}
 

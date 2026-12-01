@@ -146,7 +146,7 @@ class Guard {
 
 		$table      = IndexSchema::table();
 		$postTypes  = Projector::getPostTypes();
-		$typeMarker = implode( ',', array_fill( 0, count( $postTypes ), '%s' ) );
+		$typeMarker = \CommonsBooking\Repository\Index::placeholders( $postTypes );
 		$limit      = self::REPAIR_LIMIT + 1;
 		$graceEnd   = gmdate( 'Y-m-d H:i:s', time() - self::GRACE_SECONDS );
 
@@ -334,7 +334,7 @@ class Guard {
 
 		$table      = IndexSchema::table();
 		$postTypes  = Projector::getPostTypes();
-		$typeMarker = implode( ',', array_fill( 0, count( $postTypes ), '%s' ) );
+		$typeMarker = \CommonsBooking\Repository\Index::placeholders( $postTypes );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- only table names are interpolated; the IN list consists of placeholders filled by prepare()
 		$sql = $wpdb->prepare(

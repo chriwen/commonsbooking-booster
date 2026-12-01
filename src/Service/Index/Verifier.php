@@ -71,11 +71,17 @@ class Verifier {
 		global $wpdb;
 
 		$postTypes  = Projector::getPostTypes();
-		$typeMarker = implode( ',', array_fill( 0, count( $postTypes ), '%s' ) );
-		$order      = $sampleSize ? 'ORDER BY RAND() LIMIT ' . (int) $sampleSize : 'ORDER BY ID';
+		$typeMarker = \CommonsBooking\Repository\Index::placeholders( $postTypes );
+		// All ids ordered by the primary key (cheap), the sample is drawn in PHP: ORDER BY RAND() would sort the
+		// whole result set in a temporary table, which is slow on instances with many posts.
+		$order = 'ORDER BY ID';
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- only table names are interpolated; the IN list consists of placeholders filled by prepare()
 		$sql     = $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ($typeMarker) $order", $postTypes );
 		$postIds = array_map( 'intval', $wpdb->get_col( $sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql was built with $wpdb->prepare() above
+		if ( $sampleSize && count( $postIds ) > $sampleSize ) {
+			shuffle( $postIds );
+			$postIds = array_slice( $postIds, 0, $sampleSize );
+		}
 
 		$mismatches = [];
 		foreach ( array_chunk( $postIds, 500 ) as $chunk ) {

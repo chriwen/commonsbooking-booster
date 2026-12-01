@@ -306,13 +306,7 @@ class AssignedTimeframes {
 		global $wpdb;
 
 		if ( Index::isAvailable() ) {
-			$column = $entity === 'item' ? 'item_id' : 'location_id';
-			$table  = IndexSchema::table();
-
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table and column are fixed
-			$sql = $wpdb->prepare( "SELECT post_id FROM $table WHERE post_type = %s AND post_status = 'publish' AND $column IN (0, %d) ORDER BY post_id", RestrictionCPT::$postType, $entityId );
-
-			return array_map( 'intval', $wpdb->get_col( $sql ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql was built with $wpdb->prepare() above
+			return Index::findRestrictionIds( $entity, $entityId );
 		}
 
 		$metaKey = $entity === 'item' ? RestrictionModel::META_ITEM_ID : RestrictionModel::META_LOCATION_ID;

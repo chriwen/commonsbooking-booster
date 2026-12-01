@@ -260,12 +260,6 @@ class Calculator {
 				'locations'  => [ $locationId ],
 			]
 		);
-		if ( ! $postIds ) {
-			return false;
-		}
-
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- only integers
-		return (bool) $wpdb->get_var( 'SELECT 1 FROM ' . \CommonsBooking\Service\Index\Schema::table() . ' WHERE has_role_limit = 1 AND post_id IN (' . implode( ',', array_map( 'intval', $postIds ) ) . ') LIMIT 1' );
+		return Index::hasRoleLimit( $postIds );
 	}
 }

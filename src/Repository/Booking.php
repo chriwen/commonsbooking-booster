@@ -451,6 +451,9 @@ class Booking extends PostRepository {
 	 * admins meta (`_{post type}_admins`, a serialized list or a single id, see Location::getAdmins()).
 	 * Post status is not checked, as in getAdmins().
 	 *
+	 * Not {@see BookablePost::getByUserId()}: that one only finds published posts (WP_Query default) and misses an
+	 * admins meta holding a single id instead of a list, so it would change which bookings a manager sees.
+	 *
 	 * @since 2.11.4 Booster: items/locations the user manages (author or _cb_*_admins), for getForUser(). Also active
 	 *               without the booster.
 	 *

@@ -50,8 +50,6 @@ class Store {
 	 * @return void
 	 */
 	public static function preload( array $pairs ): void {
-		global $wpdb;
-
 		$byLocation = [];
 		foreach ( $pairs as [ $itemId, $locationId ] ) {
 			$key = self::key( (int) $itemId, (int) $locationId );
@@ -64,16 +62,8 @@ class Store {
 			return;
 		}
 
-		$conditions = [];
-		foreach ( $byLocation as $locationId => $itemIds ) {
-			$conditions[] = sprintf( '(location_id = %d AND item_id IN (%s))', $locationId, implode( ',', array_map( 'intval', array_keys( $itemIds ) ) ) );
-		}
-		foreach ( array_chunk( $conditions, 200 ) as $chunk ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- only integers
-			$rows = $wpdb->get_results( 'SELECT ' . self::COLUMNS . ' FROM ' . Schema::table() . ' WHERE ' . implode( ' OR ', $chunk ), ARRAY_A );
-			foreach ( $rows as $row ) {
-				self::$rows[ self::key( (int) $row['item_id'], (int) $row['location_id'] ) ] = $row;
-			}
+		foreach ( self::query( $byLocation, false ) as $key => $row ) {
+			self::$rows[ $key ] = $row;
 		}
 	}
 
@@ -86,21 +76,35 @@ class Store {
 	 * @return array<string, array> rows by "locationId:itemId", missing pairs are left out
 	 */
 	public static function loadWithSlots( array $pairs ): array {
-		global $wpdb;
-
 		$byLocation = [];
 		foreach ( $pairs as [ $itemId, $locationId ] ) {
 			$byLocation[ (int) $locationId ][ (int) $itemId ] = true;
 		}
+
+		return self::query( $byLocation, true );
+	}
+
+	/**
+	 * Reads the rows of the given pairs, in chunks to keep the SQL short.
+	 *
+	 * @param array<int, array<int, true>> $byLocation item ids (as keys) by location id
+	 * @param bool                         $withSlots whether to include the packed slots
+	 *
+	 * @return array<string, array> rows by "locationId:itemId"
+	 */
+	private static function query( array $byLocation, bool $withSlots ): array {
+		global $wpdb;
+
 		$conditions = [];
 		foreach ( $byLocation as $locationId => $itemIds ) {
 			$conditions[] = sprintf( '(location_id = %d AND item_id IN (%s))', $locationId, implode( ',', array_map( 'intval', array_keys( $itemIds ) ) ) );
 		}
 
-		$result = [];
+		$columns = self::COLUMNS . ( $withSlots ? ', slots' : '' );
+		$result  = [];
 		foreach ( array_chunk( $conditions, 200 ) as $chunk ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- only integers
-			$rows = $wpdb->get_results( 'SELECT ' . self::COLUMNS . ', slots FROM ' . Schema::table() . ' WHERE ' . implode( ' OR ', $chunk ), ARRAY_A );
+			$rows = $wpdb->get_results( "SELECT $columns FROM " . Schema::table() . ' WHERE ' . implode( ' OR ', $chunk ), ARRAY_A );
 			foreach ( $rows as $row ) {
 				$result[ self::key( (int) $row['item_id'], (int) $row['location_id'] ) ] = $row;
 			}
@@ -118,7 +122,7 @@ class Store {
 	 * @return int|null
 	 */
 	public static function getDayOffset( array $row, string $date ): ?int {
-		$offset = (int) round( ( strtotime( $date . ' 12:00 UTC' ) - strtotime( $row['days_from'] . ' 12:00 UTC' ) ) / DAY_IN_SECONDS );
+		$offset = Availability::daysBetween( $row['days_from'], $date );
 		if ( $offset < 0 || ( $offset + 1 ) * self::BYTES_PER_DAY > strlen( $row['days'] ) ) {
 			return null;
 		}

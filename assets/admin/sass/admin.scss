@@ -28,6 +28,10 @@
 /* Plugin update page  */
 @use './partials/plugin_update';
 
+/* Booster settings page, dashboard card and the meta box "Assigned timeframes" */
+@use './partials/_booster';
+@use './partials/_assigned-timeframes';
+
 /* Edit Screens Backend  */
 @use './partials/admin-edit';
 

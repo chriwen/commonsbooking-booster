@@ -129,14 +129,15 @@ class Indexer {
 	}
 
 	/**
-	 * Marks a post for re-projection.
+	 * Marks a post for re-projection. Ignored while the booster is off (hooks not registered): callers in files of
+	 * the original ({@see \CommonsBooking\Model\Booking::cancel()}) then cause no option read in {@see self::flush()}.
 	 *
 	 * @param int $postId
 	 *
 	 * @return void
 	 */
 	public static function touch( int $postId ): void {
-		if ( $postId > 0 ) {
+		if ( $postId > 0 && self::$initialized ) {
 			self::$dirty[ $postId ] = true;
 		}
 	}
