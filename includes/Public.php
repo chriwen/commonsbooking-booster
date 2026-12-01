@@ -8,7 +8,10 @@ use CommonsBooking\View\View;
 
 
 /**
- * Enqueues the public facing styles and scripts.
+ * Enqueues the public facing styles and scripts and adds the inline scripts of the booking forms.
+ *
+ * @since 2.11.4 Booster: inline script submits booking forms only once ("Please wait ..."), a double click created two
+ *               booking requests. Also active without the booster.
  *
  * @return void
  */
@@ -82,6 +85,28 @@ function commonsbooking_public() {
 	}
 
 	/**
+	 * Booking forms: send only once. Checking and saving a booking can take a few seconds; a second click during
+	 * that time would send the same booking again.
+	 */
+	wp_add_inline_script(
+		'cb-scripts-public',
+		sprintf(
+			'(function(){var wait=%s;'
+			. 'document.addEventListener("submit",function(e){var f=e.target;'
+			. 'if(!f.matches||!f.matches("#booking-form,[id^=cb-booking-form-set-]"))return;'
+			. 'var b=e.submitter;if(b&&b.name==="calendar-download")return;'
+			. 'if(f.dataset.cbSent){e.preventDefault();return;}'
+			. 'f.dataset.cbSent="1";f.setAttribute("aria-busy","true");f.classList.add("cb-form-sending");'
+			. 'if(b&&b.tagName==="INPUT"){var h=document.createElement("input");h.type="hidden";h.className="cb-sent-copy";if(b.name){h.name=b.name;h.value=b.value;f.appendChild(h);}b.dataset.cbLabel=b.value;b.value=wait;}'
+			. 'f.querySelectorAll("[type=submit]").forEach(function(x){if(x.name!=="calendar-download"){x.disabled=true;}});'
+			. '});'
+			. 'window.addEventListener("pageshow",function(e){if(!e.persisted)return;document.querySelectorAll("form[data-cb-sent]").forEach(function(f){delete f.dataset.cbSent;f.removeAttribute("aria-busy");f.classList.remove("cb-form-sending");f.querySelectorAll(".cb-sent-copy").forEach(function(h){h.remove();});f.querySelectorAll("[type=submit]").forEach(function(x){x.disabled=false;if(x.dataset.cbLabel){x.value=x.dataset.cbLabel;delete x.dataset.cbLabel;}});});});'
+			. '})();',
+			wp_json_encode( __( 'Please wait …', 'commonsbooking' ) )
+		)
+	);
+
+	/**
 	 * Ajax - calendar data
 	 */
 	wp_localize_script(
@@ -130,20 +155,26 @@ add_action( 'wp_ajax_nopriv_cb_bookings_data', array( Booking::class, 'getTempla
 add_action( 'wp_ajax_cb_cache_warmup', array( \CommonsBooking\Plugin::class, 'warmupCache' ) );
 add_action( 'wp_ajax_nopriv_cb_cache_warmup', array( \CommonsBooking\Plugin::class, 'warmupCache' ) );
 
-if ( is_admin() ) {
-	// migration AJAX
-	add_action( 'wp_ajax_cb_start_migration', array( Migration::class, 'migrateAll' ) );
-	add_action( 'wp_ajax_cb_start_booking_migration', array( \CommonsBooking\Migration\Booking::class, 'ajaxMigrate' ) );
-	add_action( 'wp_ajax_cb_run_upgrade', array( \CommonsBooking\Service\Upgrade::class, 'runAJAXUpgradeTasks' ) );
-	add_action( 'wp_ajax_cb_export_timeframes', array( \CommonsBooking\Service\TimeframeExport::class, 'ajaxExportCsv' ) );
+// adds ajax actions for admin users only
+add_action(
+	'init',
+	function () {
+		if ( commonsbooking_isCurrentUserAdmin() ) {
+			// migration AJAX
+			add_action( 'wp_ajax_cb_start_migration', array( Migration::class, 'migrateAll' ) );
+			add_action( 'wp_ajax_cb_start_booking_migration', array( \CommonsBooking\Migration\Booking::class, 'ajaxMigrate' ) );
+			add_action( 'wp_ajax_cb_run_upgrade', array( \CommonsBooking\Service\Upgrade::class, 'runAJAXUpgradeTasks' ) );
+			add_action( 'wp_ajax_cb_export_timeframes', array( \CommonsBooking\Service\TimeframeExport::class, 'ajaxExportCsv' ) );
 
-	// getting bookable Location for item AJAX
-	add_action( 'wp_ajax_cb_get_bookable_location', array( \CommonsBooking\View\Booking::class, 'getLocationForItem_AJAX' ) );
+			// getting bookable Location for item AJAX
+			add_action( 'wp_ajax_cb_get_bookable_location', array( \CommonsBooking\View\Booking::class, 'getLocationForItem_AJAX' ) );
 
-	// getting booking code for new backend booking AJAX
-	add_action( 'wp_ajax_cb_get_booking_code', array( \CommonsBooking\View\Booking::class, 'getBookingCode_AJAX' ) );
-	add_action( 'wp_ajax_cb_orphaned_booking_migration', array( \CommonsBooking\Service\MassOperations::class, 'ajaxMigrateOrphaned' ) );
-}
+			// getting booking code for new backend booking AJAX
+			add_action( 'wp_ajax_cb_get_booking_code', array( \CommonsBooking\View\Booking::class, 'getBookingCode_AJAX' ) );
+			add_action( 'wp_ajax_cb_orphaned_booking_migration', array( \CommonsBooking\Service\MassOperations::class, 'ajaxMigrateOrphaned' ) );
+		}
+	}
+);
 
 // Map ajax
 add_action( 'wp_ajax_cb_map_locations', array( MapData::class, 'get_locations' ) );

@@ -10,6 +10,10 @@ register_activation_hook( COMMONSBOOKING_PLUGIN_FILE, array( Plugin::class, 'act
 // Do action upon module deactivation
 register_deactivation_hook( COMMONSBOOKING_PLUGIN_FILE, array( Plugin::class, 'deactivation' ) );
 
+// Booster: deleting the plugin also removes the tables, options and cron jobs of the booster. Data of the original
+// (posts, postmeta, options) stays as before, the booster only owns its own tables.
+register_uninstall_hook( COMMONSBOOKING_PLUGIN_FILE, array( \CommonsBooking\Service\Booster\Booster::class, 'purge' ) );
+
 
 $cbPlugin = new Plugin();
 

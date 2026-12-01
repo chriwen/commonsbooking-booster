@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: \n"
+"Project-Id-Version: Commons Booking 2.11.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commonsbooking\n"
 "Last-Translator: Christian Wenzel <christian@wielebenwir.de>\n"
 "Language-Team: English <kde-i18n-doc@kde.org>\n"
@@ -41,8 +41,7 @@ msgstr "Alle Zeitrahmen-Typen"
 msgid "Welcome"
 msgstr "Willkommen"
 
-#: includes/OptionsArray.php:44
-#: templates/dashboard-index.php:8
+#: includes/OptionsArray.php:44 templates/dashboard-index.php:8
 msgid "Welcome to CommonsBooking"
 msgstr "Willkommen bei CommonsBooking"
 
@@ -83,8 +82,7 @@ msgstr "Buchungsseite"
 msgid "The page where you included the [cb_bookings] shortcode. This is used in the Users Widget"
 msgstr "Die Seite, auf der Du den [cb_bookings]-Kurzcode eingefügt hast. Dies wird im Benutzer*in Widget verwendet"
 
-#: includes/OptionsArray.php:151
-#: includes/OptionsArray.php:165
+#: includes/OptionsArray.php:151 includes/OptionsArray.php:165
 msgid "Booking comment"
 msgstr "Buchungskommentar"
 
@@ -130,23 +128,19 @@ msgstr "Vorlagen"
 msgid "Email templates"
 msgstr "E-Mail Vorlagen"
 
-#: includes/OptionsArray.php:284
-#: includes/OptionsArray.php:660
+#: includes/OptionsArray.php:284 includes/OptionsArray.php:660
 msgid "Mail-Header from E-Mail"
 msgstr "Absender E-Mail Mail-Adresse"
 
-#: includes/OptionsArray.php:285
-#: includes/OptionsArray.php:661
+#: includes/OptionsArray.php:285 includes/OptionsArray.php:661
 msgid "E-Mail that will be shown as sender in generated emails"
 msgstr "E-Mail, die als Absender in automatisch versendeten E-Mails angezeigt wird"
 
-#: includes/OptionsArray.php:291
-#: includes/OptionsArray.php:667
+#: includes/OptionsArray.php:291 includes/OptionsArray.php:667
 msgid "Mail-Header from Name"
 msgstr "Absender E-Mail Name"
 
-#: includes/OptionsArray.php:292
-#: includes/OptionsArray.php:668
+#: includes/OptionsArray.php:292 includes/OptionsArray.php:668
 msgid "Name that will be shown as sender in generated emails"
 msgstr "Name, der als Absender in automatisch versendeten E-Mails angezeigt wird"
 
@@ -656,29 +650,22 @@ msgstr "Erinnerung"
 msgid "Booking reminder"
 msgstr "Buchungserinnerung"
 
-#: includes/OptionsArray.php:912
-#: includes/OptionsArray.php:1023
-#: includes/OptionsArray.php:1071
-#: includes/OptionsArray.php:1158
+#: includes/OptionsArray.php:912 includes/OptionsArray.php:1023
+#: includes/OptionsArray.php:1071 includes/OptionsArray.php:1158
 msgid "Activate"
 msgstr "Aktivieren"
 
-#: includes/OptionsArray.php:918
-#: includes/OptionsArray.php:1029
-#: includes/OptionsArray.php:1078
-#: includes/OptionsArray.php:1165
+#: includes/OptionsArray.php:918 includes/OptionsArray.php:1029
+#: includes/OptionsArray.php:1078 includes/OptionsArray.php:1165
 msgid "E-mail subject"
 msgstr "E-Mail Betreff"
 
-#: includes/OptionsArray.php:921
-#: includes/OptionsArray.php:1081
+#: includes/OptionsArray.php:921 includes/OptionsArray.php:1081
 msgid "Upcoming booking of {{item:post_title}} {{booking:formattedBookingDate}}"
 msgstr "Bevorstehende Buchung von {{item:post_title}} {{booking:formattedBookingDate}}"
 
-#: includes/OptionsArray.php:924
-#: includes/OptionsArray.php:1035
-#: includes/OptionsArray.php:1084
-#: includes/OptionsArray.php:1171
+#: includes/OptionsArray.php:924 includes/OptionsArray.php:1035
+#: includes/OptionsArray.php:1084 includes/OptionsArray.php:1171
 msgid "email body"
 msgstr "E-Mail-Text"
 
@@ -713,14 +700,12 @@ msgstr "Sende eine Erinnerung x Tage vor Buchungsbeginn"
 msgid "This reminder email will be sent to users x days before the start of the booking. If the booking is made less days before the specified days, no reminder email will be sent"
 msgstr "Diese Erinnerungs-E-Mail wird x Tage vor Beginn der Buchung an Benutzende gesendet. Wenn die Buchung in weniger als den angegebenen Tagen erfolgt, wird keine Erinnerungs-E-Mail gesendet"
 
-#: includes/OptionsArray.php:965
-#: includes/OptionsArray.php:1101
+#: includes/OptionsArray.php:965 includes/OptionsArray.php:1101
 #: includes/OptionsArray.php:1189
 msgid "Time"
 msgstr "Uhrzeit"
 
-#: includes/OptionsArray.php:968
-#: includes/OptionsArray.php:1104
+#: includes/OptionsArray.php:968 includes/OptionsArray.php:1104
 #: includes/OptionsArray.php:1192
 msgid "Define when the reminder should be sent. The actual sending may differ from the defined value by a few hours, depending on how your WordPress is configured."
 msgstr "Lege fest, wann die Erinnerung gesendet werden soll. Der tatsächliche Versand kann um einige Stunden vom definierten Wert abweichen, je nachdem, wie dein WordPress konfiguriert ist."
@@ -762,8 +747,7 @@ msgstr "Migration"
 msgid "Migrate from Commons Booking Version 0.X"
 msgstr "Migriere von Commons Booking Version 0.X"
 
-#: includes/OptionsArray.php:1265
-#: src/View/Migration.php:77
+#: includes/OptionsArray.php:1265 src/View/Migration.php:77
 msgid "Start Migration"
 msgstr "Migration starten"
 
@@ -791,14 +775,12 @@ msgstr "Buchungen auf neue Version migrieren"
 msgid "Migrate bookings to new format so that they are listed at bookings menu item. <br><strong>This function is only for special cases during migration. Please use it only in case of problems with migration.</strong>"
 msgstr "Migriere Buchungen in ein neues Format, sodass diese unter dem Menüpunkt Buchungen aufgelistet werden. <br><strong>Diese Funktion gilt nur für Sonderfälle während der Migration. Bitte nur bei Problemen währen der Migration verwenden. </strong>"
 
-#: includes/OptionsArray.php:1300
-#: src/View/MassOperations.php:109
+#: includes/OptionsArray.php:1300 src/View/MassOperations.php:109
 #: src/View/Migration.php:112
 msgid "Migrate bookings"
 msgstr "Buchungen migrieren"
 
-#: includes/OptionsArray.php:1313
-#: includes/OptionsArray.php:1373
+#: includes/OptionsArray.php:1313 includes/OptionsArray.php:1373
 msgid "Export"
 msgstr "Export"
 
@@ -806,8 +788,7 @@ msgstr "Export"
 msgid "Download timeframes export"
 msgstr "Zeitrahmen-Export herunterladen"
 
-#: includes/OptionsArray.php:1321
-#: src/Wordpress/CustomPostType/Map.php:567
+#: includes/OptionsArray.php:1321 src/Wordpress/CustomPostType/Map.php:567
 #: src/Wordpress/CustomPostType/Restriction.php:47
 #: src/Wordpress/CustomPostType/Restriction.php:405
 #: src/Wordpress/CustomPostType/Timeframe.php:98
@@ -824,8 +805,7 @@ msgid "Location-Fields"
 msgstr "Standort-Felder"
 
 #. translators: %s formatted meta field as an var_dump-like assoc array string
-#: includes/OptionsArray.php:1331
-#: includes/OptionsArray.php:1341
+#: includes/OptionsArray.php:1331 includes/OptionsArray.php:1341
 #, php-format
 msgid "Just add field names, no matter if its a post- or a meta-field. Comma separated list. Beside the standard post fields and standard postmeta-fields, the following custom meta fields are available. Copy only the values in [] in the field without the brackets. %s"
 msgstr "Fügen weitere Feldnamen hinzu, egal ob es sich um ein Post- oder ein Metafelder handelt. Kommagetrennte Liste. Neben den Standard-Postfeldern und Standard-Postmeta-Feldern stehen die folgenden benutzerdefinierten Metafelder zur Verfügung. Kopieren nur die Werte in [] in das Feld ohne die Klammern. %s"
@@ -862,8 +842,7 @@ msgstr "Als Cronjob anlegen"
 msgid "Export interval"
 msgstr "Exportintervall"
 
-#: includes/OptionsArray.php:1394
-#: includes/OptionsArray.php:1395
+#: includes/OptionsArray.php:1394 includes/OptionsArray.php:1395
 msgid "minutes"
 msgstr "Minuten"
 
@@ -887,8 +866,7 @@ msgstr "Dateipfad"
 msgid "Absolute path on your webserver (including trailing slash) where export file will be saved to."
 msgstr "Absoluter Pfad auf deinem Webserver (einschließlich abschließender Schrägstrich), in dem die Exportdatei gespeichert wird."
 
-#: includes/OptionsArray.php:1423
-#: includes/OptionsArray.php:1480
+#: includes/OptionsArray.php:1423 includes/OptionsArray.php:1480
 msgid "API"
 msgstr "Schnittstelle"
 
@@ -1030,8 +1008,7 @@ msgstr "Telefonnummer"
 msgid "Please enter your phone number"
 msgstr "Bitte gib Deine Telefonnummer ein"
 
-#: src/CB/CB1UserFields.php:93
-#: src/CB/CB1UserFields.php:304
+#: src/CB/CB1UserFields.php:93 src/CB/CB1UserFields.php:304
 #: src/Wordpress/CustomPostType/Location.php:247
 #: templates/booking-single.php:77
 msgid "Address"
@@ -1078,8 +1055,7 @@ msgstr "Nutzungsbedingungen akzeptiert"
 msgid "map is not published"
 msgstr "Karte ist nicht veröffentlicht"
 
-#: src/Map/BaseShortcode.php:27
-#: src/Map/BaseShortcode.php:33
+#: src/Map/BaseShortcode.php:27 src/Map/BaseShortcode.php:33
 msgid "no valid map id provided"
 msgstr "keine gültige Karten-ID angegeben"
 
@@ -1111,23 +1087,19 @@ msgstr "Tag(e)"
 msgid "Sorry, no locations found."
 msgstr "Leider wurden keine Standorte gefunden."
 
-#: src/Map/MapShortcode.php:76
-#: src/Wordpress/CustomPostType/Map.php:543
+#: src/Map/MapShortcode.php:76 src/Wordpress/CustomPostType/Map.php:543
 msgid "filter"
 msgstr "Filter"
 
-#: src/Map/MapShortcode.php:77
-#: src/Wordpress/CustomPostType/Map.php:525
+#: src/Map/MapShortcode.php:77 src/Wordpress/CustomPostType/Map.php:525
 msgid "availability"
 msgstr "Verfügbarkeit"
 
-#: src/Map/MapShortcode.php:78
-#: src/Wordpress/CustomPostType/Map.php:534
+#: src/Map/MapShortcode.php:78 src/Wordpress/CustomPostType/Map.php:534
 msgid "categories"
 msgstr "Kategorien"
 
-#: src/Map/MapShortcode.php:79
-#: src/Wordpress/CustomPostType/Map.php:486
+#: src/Map/MapShortcode.php:79 src/Wordpress/CustomPostType/Map.php:486
 msgid "distance"
 msgstr "Entfernung"
 
@@ -1179,8 +1151,7 @@ msgstr "Link zu deiner Buchung"
 msgid "Please contact the contact persons at the location directly if you have any questions regarding collection or return:"
 msgstr "Bitte kontaktiere die Kontaktpersonen vor Ort direkt, wenn du Fragen zur Abholung oder Rückgabe hast:"
 
-#: src/Model/Restriction.php:255
-#: src/Model/Restriction.php:292
+#: src/Model/Restriction.php:255 src/Model/Restriction.php:292
 msgid "Not set"
 msgstr "Nicht gesetzt"
 
@@ -1189,8 +1160,7 @@ msgid "Available here"
 msgstr "Hier verfügbar"
 
 #. translators: %s = date in WordPress defined format
-#: src/Model/Booking.php:445
-#: src/Model/Timeframe.php:347
+#: src/Model/Booking.php:445 src/Model/Timeframe.php:347
 #, php-format
 msgid "on %s"
 msgstr "am %s"
@@ -1207,8 +1177,7 @@ msgstr "dauerhaft"
 
 #. translators: %1 = startdate, %2 = enddate in WordPress defined format
 #. translators: %1$s = startdate, second %2$s = enddate in WordPress defined format
-#: src/Model/Booking.php:448
-#: src/Model/Timeframe.php:352
+#: src/Model/Booking.php:448 src/Model/Timeframe.php:352
 #, php-format
 msgid "from %1$s until %2$s"
 msgstr "von %1$s bis %2$s"
@@ -1233,13 +1202,11 @@ msgstr "Enddatum liegt vor dem Startdatum. Bitte setze ein gültiges Enddatum."
 msgid "Item is already bookable at another location within the same date range. See other timeframe ID: %1$s: %2$s"
 msgstr "Artikel ist bereits an einem anderen Ort innerhalb desselben Datumsbereichs buchbar. Siehe andere Zeitrahmen ID: %1$s: %2$s"
 
-#: src/Plugin.php:403
-#: src/Plugin.php:404
+#: src/Plugin.php:403 src/Plugin.php:404
 msgid "Item Categories"
 msgstr "Artikel-Kategorien"
 
-#: src/Plugin.php:413
-#: src/Plugin.php:414
+#: src/Plugin.php:413 src/Plugin.php:414
 msgid "Location Categories"
 msgstr "Standort-Kategorien"
 
@@ -1274,15 +1241,13 @@ msgstr "Aktueller Verbindungsstatus:"
 msgid "Directory %s could not be written to."
 msgstr "Der Ordner %s ist nicht beschreibbar."
 
-#: src/View/Admin/Filter.php:58
-#: src/Wordpress/CustomPostType/Booking.php:830
+#: src/View/Admin/Filter.php:58 src/Wordpress/CustomPostType/Booking.php:830
 #: src/Wordpress/CustomPostType/Restriction.php:441
 #: src/Wordpress/CustomPostType/Timeframe.php:703
 msgid "Start date"
 msgstr "Startdatum"
 
-#: src/View/Admin/Filter.php:62
-#: src/Wordpress/CustomPostType/Booking.php:847
+#: src/View/Admin/Filter.php:62 src/Wordpress/CustomPostType/Booking.php:847
 #: src/Wordpress/CustomPostType/Restriction.php:451
 #: src/Wordpress/CustomPostType/Timeframe.php:727
 msgid "End date"
@@ -1300,21 +1265,18 @@ msgstr "Benutze diesen Link um die Buchungsdaten automatisch in deinem Kalender 
 msgid "iCalendar Link:"
 msgstr "iCalendar Link:"
 
-#: src/View/Booking.php:174
-#: src/View/Booking.php:176
+#: src/View/Booking.php:174 src/View/Booking.php:176
 msgid "Not available"
 msgstr "Nicht verfügbar"
 
-#: src/View/Booking.php:199
-#: src/View/MassOperations.php:38
+#: src/View/Booking.php:199 src/View/MassOperations.php:38
 #: src/Wordpress/CustomPostType/Booking.php:493
 #: src/Wordpress/CustomPostType/Timeframe.php:97
 #: templates/shortcode-bookings.php:74
 msgid "User"
 msgstr "Nutzende*r"
 
-#: src/View/Booking.php:203
-#: src/View/MassOperations.php:42
+#: src/View/Booking.php:203 src/View/MassOperations.php:42
 #: src/Wordpress/CustomPostType/Restriction.php:467
 #: src/Wordpress/Service/WPPrivacyPersonalDataExporter.php:93
 msgid "Status"
@@ -1332,8 +1294,7 @@ msgstr "Die Datei wird als .txt Datei durch Tabstopp getrennt exportiert, sodass
 msgid "Booking codes list"
 msgstr "Liste der Buchungscodes"
 
-#: src/View/Calendar.php:251
-#: src/Wordpress/CustomPostType/Booking.php:494
+#: src/View/Calendar.php:251 src/Wordpress/CustomPostType/Booking.php:494
 #: src/Wordpress/CustomPostType/Booking.php:812
 #: src/Wordpress/CustomPostType/Item.php:122
 #: src/Wordpress/CustomPostType/Restriction.php:48
@@ -1348,8 +1309,7 @@ msgstr "Artikel"
 msgid "No items found."
 msgstr "Keine Artikel gefunden."
 
-#: src/View/Calendar.php:252
-#: src/Wordpress/CustomPostType/Booking.php:495
+#: src/View/Calendar.php:252 src/Wordpress/CustomPostType/Booking.php:495
 #: src/Wordpress/CustomPostType/Booking.php:818
 #: src/Wordpress/CustomPostType/Location.php:149
 #: src/Wordpress/CustomPostType/Restriction.php:49
@@ -1361,8 +1321,7 @@ msgstr "Keine Artikel gefunden."
 msgid "Location"
 msgstr "Standort"
 
-#: src/View/Dashboard.php:48
-#: src/View/Dashboard.php:94
+#: src/View/Dashboard.php:48 src/View/Dashboard.php:94
 msgid "at"
 msgstr "bei"
 
@@ -1434,8 +1393,7 @@ msgstr " Optionen aktualisiert / gespeichert"
 msgid "migration in process .. please wait ... <br>This could take several minutes. Do not close this browser tab"
 msgstr "Migration wird durchgeführt .. Bitte warten... <br>Dies kann einige Minuten dauern. Browserfenster bitte nicht schließen"
 
-#: src/View/MassOperations.php:99
-#: src/View/Migration.php:57
+#: src/View/MassOperations.php:99 src/View/Migration.php:57
 #: src/View/Migration.php:103
 msgid "Migration finished"
 msgstr "Migration beendet"
@@ -1448,13 +1406,11 @@ msgstr "Abrufen von Standort-Geokoordinaten."
 msgid "If this option is enabled, CommonsBooking will try to derive the matching geo-coordinates from the address data of the locations during import. We use an interface to a GeoCoder service (Nominatim) for this task. This service allows only one query per second, so the runtime of the migration is increased by 1 second per location. The geo-coordinates are needed to use the location map integrated in CommonsBooking."
 msgstr "Wenn diese Option aktiviert ist, versucht CommonsBooking beim Import die passenden Geo-Koordinaten aus den Adressdaten der Standorte abzuleiten. Für diese Aufgabe verwenden wir eine Schnittstelle zu einem GeoCoder-Dienst (Nominatim). Dieser Dienst erlaubt nur eine Abfrage pro Sekunde, so dass sich die Laufzeit der Migration um 1 Sekunde pro Standort erhöht. Die Geokoordinaten werden benötigt, um die in CommonsBooking integrierte Standortkarte zu nutzen."
 
-#: src/View/MassOperations.php:94
-#: src/View/Migration.php:98
+#: src/View/MassOperations.php:94 src/View/Migration.php:98
 msgid "migration in process .. please wait ..."
 msgstr "Migration wird durchgeführt … bitte warten ..."
 
-#: src/View/MassOperations.php:104
-#: src/View/Migration.php:108
+#: src/View/MassOperations.php:104 src/View/Migration.php:108
 msgid "Migration failed"
 msgstr "Migration fehlgeschlagen"
 
@@ -1474,12 +1430,9 @@ msgstr "CSV Herunterladen"
 msgid "Download Export"
 msgstr "Download Export"
 
-#: src/Model/Booking.php:1036
-#: src/Service/TimeframeExport.php:580
-#: src/Service/TimeframeExport.php:590
-#: src/Service/TimeframeExport.php:596
-#: src/Service/TimeframeExport.php:608
-#: src/Service/TimeframeExport.php:621
+#: src/Model/Booking.php:1036 src/Service/TimeframeExport.php:580
+#: src/Service/TimeframeExport.php:590 src/Service/TimeframeExport.php:596
+#: src/Service/TimeframeExport.php:608 src/Service/TimeframeExport.php:621
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -1672,8 +1625,7 @@ msgstr "Lege das Startdatum fest. Setze die Uhrzeit auf 00:00, wenn du den ganze
 msgid "Set the end date. You must set time to 23:59 if you want to book the full day"
 msgstr "Lege das Enddatum fest. Setze die Zeit auf 23:59 Uhr, wenn du den ganzen Tag buchen willst"
 
-#: src/Wordpress/CustomPostType/Booking.php:864
-#: templates/booking-single.php:59
+#: src/Wordpress/CustomPostType/Booking.php:864 templates/booking-single.php:59
 msgid "Booking Code"
 msgstr "Buchungscode"
 
@@ -1694,8 +1646,7 @@ msgid "Filter By Category "
 msgstr "Nach Kategorie filtern "
 
 #: src/Wordpress/CustomPostType/Item.php:121
-#: src/Wordpress/CustomPostType/Item.php:142
-#: templates/dashboard-index.php:33
+#: src/Wordpress/CustomPostType/Item.php:142 templates/dashboard-index.php:33
 msgid "Items"
 msgstr "Artikel"
 
@@ -1924,8 +1875,7 @@ msgid "Location email"
 msgstr "Standort E-Mail"
 
 #: src/Wordpress/CustomPostType/Location.php:405
-#: templates/booking-single.php:86
-#: templates/location-single-meta.php:53
+#: templates/booking-single.php:86 templates/location-single-meta.php:53
 msgid "Pickup instructions"
 msgstr "Abhol-Hinweise"
 
@@ -1961,8 +1911,7 @@ msgstr "Überbuchen von geblockten Tagen erlauben"
 msgid "Location Meta-Data"
 msgstr "Standort-Metadaten"
 
-#: src/Wordpress/CustomPostType/Map.php:626
-#: templates/dashboard-index.php:55
+#: src/Wordpress/CustomPostType/Map.php:626 templates/dashboard-index.php:55
 msgid "Maps"
 msgstr "Karten"
 
@@ -2506,13 +2455,11 @@ msgstr "Du darfst nicht auf diese Buchung zugreifen."
 msgid "Login to your account"
 msgstr "Login zu deinem Nutzerkonto"
 
-#: templates/booking-single.php:45
-#: templates/timeframe-calendar.php:51
+#: templates/booking-single.php:45 templates/timeframe-calendar.php:51
 msgid "Pickup"
 msgstr "Abholung"
 
-#: templates/booking-single.php:49
-#: templates/timeframe-calendar.php:62
+#: templates/booking-single.php:49 templates/timeframe-calendar.php:62
 msgid "Return"
 msgstr "Rückgabe"
 
@@ -2520,8 +2467,7 @@ msgstr "Rückgabe"
 msgid "Location: "
 msgstr "Standort: "
 
-#: templates/booking-single.php:95
-#: templates/booking-single.php:103
+#: templates/booking-single.php:95 templates/booking-single.php:103
 msgid "Contact"
 msgstr "Kontakt"
 
@@ -2610,8 +2556,7 @@ msgid "No returns today"
 msgstr "Keine Rückgaben heute"
 
 #. translators: %1$s: wp_login_url, 1$s: wp_registration_url
-#: templates/item-single.php:44
-#: templates/location-single.php:49
+#: templates/item-single.php:44 templates/location-single.php:49
 #, php-format
 msgid "To be able to book, you must first <a href=\"%1$s\">login</a> or <a href=\"%2$s\">register</a>."
 msgstr "Um buchen zu können, musst du dich zuerst <a href=\"%1$s\">anmelden</a> oder <a href=\"%2$s\">registrieren</a>."
@@ -2945,13 +2890,11 @@ msgstr "Vorfiltern nach Standort-Kategorien"
 msgid "No bookings available."
 msgstr "Keine Buchungen vorhanden."
 
-#: templates/shortcode-bookings.php:35
-#: templates/shortcode-bookings.php:71
+#: templates/shortcode-bookings.php:35 templates/shortcode-bookings.php:71
 msgid "Startdate"
 msgstr "Startdatum"
 
-#: templates/shortcode-bookings.php:42
-#: templates/shortcode-bookings.php:72
+#: templates/shortcode-bookings.php:42 templates/shortcode-bookings.php:72
 msgid "Enddate"
 msgstr "Enddatum"
 
@@ -3127,8 +3070,7 @@ msgstr "Mehrere buchbare Zeiträume überschneiden sich in den definierten Woche
 msgid "Overlapping bookable timeframes are not allowed to have the same dates."
 msgstr "Mehrere buchbare Zeiträume überschneiden sich in dem definierten Datumsbereich."
 
-#: src/Model/Timeframe.php:916
-#: src/Model/Timeframe.php:923
+#: src/Model/Timeframe.php:916 src/Model/Timeframe.php:923
 msgid "The other timeframe is overlapping with your weekly configuration."
 msgstr "Der andere Zeitrahmen überschneidet sich mit einer wöchentlichen Konfiguration."
 
@@ -3172,8 +3114,7 @@ msgstr "Wählen Sie das Jahr und das Bundesland, für das Sie Feiertage importie
 msgid "Daily repeated time periods are not allowed to overlap."
 msgstr "Täglich wiederholende Zeiträume dürfen sich nicht überschneiden."
 
-#: includes/OptionsArray.php:188
-#: includes/OptionsArray.php:192
+#: includes/OptionsArray.php:188 includes/OptionsArray.php:192
 #: includes/OptionsArray.php:208
 msgid "Booking codes"
 msgstr "Buchungscodes"
@@ -3222,8 +3163,7 @@ msgstr "iCalendar-Datei an eine E-Mail mit Buchungscodes anhängen"
 msgid "Will attach an iCalendar compatible file with booking codes per day to import in their respective calendar application."
 msgstr "Fügt eine iCalendar-kompatible Datei mit Buchungscodes für die einzelnen Tage bei, um sie in die jeweilige Kalenderanwendung zu importieren."
 
-#: src/Messages/BookingCodesMessage.php:58
-#: src/View/BookingCodes.php:184
+#: src/Messages/BookingCodesMessage.php:58 src/View/BookingCodes.php:184
 #: src/View/BookingCodes.php:295
 msgid "Unable to send Emails. No location email(s) configured, check location"
 msgstr "Emails können nicht gesendet werden. Keine Standort-E-Mail(s) konfiguriert, bitte Standort prüfen"
@@ -3242,15 +3182,12 @@ msgstr "Buchungscodes für Artikel \"%1$s\": %2$s"
 msgid "Error sending booking codes by E-mail for Timeframe "
 msgstr "Fehler beim Senden von Buchungscodes per E-Mail für Zeitrahmen "
 
-#: src/View/BookingCodes.php:181
-#: src/View/BookingCodes.php:292
+#: src/View/BookingCodes.php:181 src/View/BookingCodes.php:292
 msgid "No location configured for this timeframe"
 msgstr "Kein Standort für diesen Zeitraum konfiguriert"
 
-#: src/View/BookingCodes.php:188
-#: src/View/BookingCodes.php:299
-#: src/View/BookingCodes.php:404
-#: src/View/BookingCodes.php:431
+#: src/View/BookingCodes.php:188 src/View/BookingCodes.php:299
+#: src/View/BookingCodes.php:404 src/View/BookingCodes.php:431
 msgid "This timeframe has no booking codes. To generate booking codes you need to save the timeframe."
 msgstr "Dieser Zeitrahmen hat keine Buchungscodes. Um Buchungscodes zu generieren, muss der Zeitrahmen gespeichert werden."
 
@@ -3314,8 +3251,7 @@ msgstr "Buchungscodes konnten nicht abgerufen werden"
 msgid "Missing ID of timeframe post"
 msgstr "Fehlende ID des Zeitrahmens"
 
-#: src/View/BookingCodes.php:548
-#: src/View/BookingCodes.php:565
+#: src/View/BookingCodes.php:548 src/View/BookingCodes.php:565
 msgid "Error sending booking codes"
 msgstr "Fehler beim Senden von Buchungscodes"
 
@@ -3327,8 +3263,7 @@ msgstr "Ein unbekannter Fehler ist aufgetreten"
 msgid "Email booking codes"
 msgstr "Buchungscodes per E-Mail versenden"
 
-#: src/View/BookingCodes.php:286
-#: src/Wordpress/CustomPostType/Timeframe.php:781
+#: src/View/BookingCodes.php:286 src/Wordpress/CustomPostType/Timeframe.php:781
 msgid "Send booking codes automated by email"
 msgstr "Buchungscodes automatisch per E-Mail versenden"
 
@@ -3356,8 +3291,7 @@ msgstr "Nächste E-Mail geplant am: "
 msgid "(not planned)"
 msgstr "(nichts geplant)"
 
-#: includes/OptionsArray.php:1608
-#: src/Service/Cache.php:494
+#: includes/OptionsArray.php:1608 src/Service/Cache.php:494
 msgid "Clear Cache"
 msgstr "Cache leeren"
 
@@ -3487,16 +3421,13 @@ msgstr "Kettenbuchungen verhindern"
 msgid "Users can no longer work around the maximum booking limit by chaining two bookings directly after one another."
 msgstr "Nutzende können nicht mehr das maximale Buchungslimit umgehen indem sie zwei Buchungen direkt aneinanderhängen."
 
-#: src/Service/BookingRule.php:236
-#: src/Service/BookingRule.php:243
-#: src/Service/BookingRule.php:261
-#: src/Service/BookingRule.php:298
+#: src/Service/BookingRule.php:236 src/Service/BookingRule.php:243
+#: src/Service/BookingRule.php:261 src/Service/BookingRule.php:298
 #: src/Service/BookingRule.php:316
 msgid "You have reached your booking limit. Please leave some time in between bookings."
 msgstr "Du hast dein maximales Buchungslimit erreicht. Bitte lasse etwas Zeit zwischen deinen Buchungen."
 
-#: src/Service/BookingRule.php:241
-#: src/Service/BookingRule.php:247
+#: src/Service/BookingRule.php:241 src/Service/BookingRule.php:247
 msgid "Maximum booked days per week"
 msgstr "Maximal buchbare Tage pro Woche"
 
@@ -3508,13 +3439,11 @@ msgstr "Nutzende können nur eine begrenzte Anzahl an Tagen pro Woche buchen."
 msgid "Number of days each user is allowed to book per week"
 msgstr "Anzahl der Tage, die jeder Nutzende pro Woche buchen darf"
 
-#: src/Service/BookingRule.php:252
-#: src/Service/BookingRule.php:307
+#: src/Service/BookingRule.php:252 src/Service/BookingRule.php:307
 msgid "At what day of the week should the counter be reset?"
 msgstr "An welchem Wochentag soll der Zähler zurückgesetzt werden?"
 
-#: src/Service/BookingRule.php:259
-#: src/Service/BookingRule.php:265
+#: src/Service/BookingRule.php:259 src/Service/BookingRule.php:265
 msgid "Maximum booked days per month"
 msgstr "Maximal buchbare Tage pro Monat"
 
@@ -3526,8 +3455,7 @@ msgstr "Nutzende können nur eine begrenzte Anzahl an Tagen pro Monat buchen."
 msgid "Number of days each user is allowed to book per month"
 msgstr "Anzahl der Tage, die jeder Nutzende pro Monat buchen darf"
 
-#: src/Service/BookingRule.php:270
-#: src/Service/BookingRule.php:325
+#: src/Service/BookingRule.php:270 src/Service/BookingRule.php:325
 msgid "At what day of the month should the counter be reset?"
 msgstr "An welchem Tag im Monat soll der Zähler zurückgesetzt werden?"
 
@@ -3559,8 +3487,7 @@ msgstr "Über den Zeitraum von Y Tagen"
 msgid "The length of the period for which the booking is limited. This period always lies in the middle, so if you define 30 days, the 15 days before and after will count towards the maximum quota."
 msgstr "Die Länger der Periode in denen die Buchungen eingeschränkt werden. Die Periode liegt immer in der Mitte, wenn du also 30 Tage definierst werden 15 Tage davor und 15 Tage danach in die Buchungsperiode mit eingerechnet."
 
-#: src/Service/BookingRule.php:296
-#: src/Service/BookingRule.php:302
+#: src/Service/BookingRule.php:296 src/Service/BookingRule.php:302
 msgid "Maximum number of bookings per week"
 msgstr "Maximale Anzahl an Buchungen pro Woche"
 
@@ -3572,8 +3499,7 @@ msgstr "Nutzende dürfen nur so viele Buchungen pro Woche tätigen (die Länge d
 msgid "Number of bookings each user is allowed to make per week"
 msgstr "Anzahl der Buchungen die jeder Nutzende pro Woche tätigen darf"
 
-#: src/Service/BookingRule.php:314
-#: src/Service/BookingRule.php:320
+#: src/Service/BookingRule.php:314 src/Service/BookingRule.php:320
 msgid "Maximum number of bookings per month"
 msgstr "Maximale Anzahl an Buchungen pro Monat"
 
@@ -3647,8 +3573,7 @@ msgstr "Deine Daten"
 msgid "Reminder for locations before booking starts"
 msgstr "Erinnerung für Standorte vor Buchungsbeginn"
 
-#: includes/OptionsArray.php:1074
-#: includes/OptionsArray.php:1161
+#: includes/OptionsArray.php:1074 includes/OptionsArray.php:1161
 msgid "The reminders need to be enabled for all locations individually. This is only the main on/off switch."
 msgstr "Die Erinnerungsfunktion muss für alle Standorte einzeln aktiviert werden. Dies ist nur der Hauptschalter zum Ein- und Ausschalten."
 
@@ -3668,8 +3593,7 @@ msgstr ""
 "\n"
 "{{booking:getEmailSignature}}"
 
-#: includes/OptionsArray.php:1121
-#: includes/OptionsArray.php:1210
+#: includes/OptionsArray.php:1121 includes/OptionsArray.php:1210
 msgid "Bookings of"
 msgstr "Buchungen von"
 
@@ -3677,13 +3601,11 @@ msgstr "Buchungen von"
 msgid "Define for which booking start day the notifications should be sent"
 msgstr "Definiert an welchem Tag nach vor Buchungsbeginn die Benachrichtigungen gesendet werden sollen"
 
-#: includes/OptionsArray.php:1133
-#: includes/OptionsArray.php:1222
+#: includes/OptionsArray.php:1133 includes/OptionsArray.php:1222
 msgid "current day"
 msgstr "Gleicher Tag"
 
-#: includes/OptionsArray.php:1134
-#: includes/OptionsArray.php:1223
+#: includes/OptionsArray.php:1134 includes/OptionsArray.php:1223
 msgid "next day"
 msgstr "Nächstem Tag"
 
@@ -3808,8 +3730,7 @@ msgstr "Ungültiges Enddatum"
 msgid "Start date must not be after the end date."
 msgstr "Das Startdatum darf nicht nach dem Enddatum liegen."
 
-#: src/Service/TimeframeExport.php:223
-#: src/View/TimeframeExport.php:39
+#: src/Service/TimeframeExport.php:223 src/View/TimeframeExport.php:39
 msgid "Export finished"
 msgstr "Export beendet"
 
@@ -3845,8 +3766,7 @@ msgstr "Zeitrahmen wurde als Entwurf gespeichert."
 msgid "Item not found"
 msgstr "Artikel nicht gefunden"
 
-#: src/Model/Booking.php:629
-#: src/Wordpress/CustomPostType/Location.php:157
+#: src/Model/Booking.php:629 src/Wordpress/CustomPostType/Location.php:157
 msgid "Location not found"
 msgstr "Standort nicht gefunden"
 
@@ -3888,8 +3808,7 @@ msgstr "Das gleiche Datum wurde mehrere Male ausgewählt. Bitte ein Datum nur ei
 msgid "Startdate is missing. Please enter a start date to publish this timeframe."
 msgstr "Das Startdatum fehlt. Ein Startdatum muss eingegeben werden, damit der Zeitrahmen veröffentlicht werden kann."
 
-#: src/View/Booking.php:595
-#: src/Wordpress/CustomPostType/Booking.php:915
+#: src/View/Booking.php:595 src/Wordpress/CustomPostType/Booking.php:915
 msgid "Submit booking"
 msgstr "Buchung abschicken"
 
@@ -3919,8 +3838,7 @@ msgstr ""
 msgid "This will create the specified booking and send out the booking confirmation email."
 msgstr "Dadurch wird die angegebene Buchung erstellt und die Buchungsbestätigung per E-Mail verschickt."
 
-#: src/Plugin.php:423
-#: src/Plugin.php:424
+#: src/Plugin.php:423 src/Plugin.php:424
 msgid "Mass Operations"
 msgstr "Massenverarbeitung"
 
@@ -3965,8 +3883,7 @@ msgid "Migrate orphaned bookings"
 msgstr "Verwaiste Buchungen migrieren"
 
 #. translators: %s numeric post id
-#: src/Service/MassOperations.php:65
-#: src/Service/MassOperations.php:69
+#: src/Service/MassOperations.php:65 src/Service/MassOperations.php:69
 #, php-format
 msgid "New location not found for booking with ID %s"
 msgstr "Neuer Standort für Buchung mit ID %s konnte nicht gefunden werden"
@@ -4505,6 +4422,826 @@ msgstr "Verfügbarkeitsanzeige in der API (Wochen)"
 #: includes/OptionsArray.php:1456
 msgid "How many weeks of item availability should be displayed in the API. Setting high values may lead to very slow response times on availability endpoints."
 msgstr "Wie viele Wochen der Artikelverfügbarkeit sollten in der API angezeigt werden? Die Einstellung hoher Werte kann zu sehr langen Antwortzeiten bei den Verfügbarkeits-Endpunkten führen."
+
+#: src/Model/Timeframe.php:343
+msgid "Permanently available here"
+msgstr "Hier dauerhaft verfügbar"
+
+#: includes/OptionsArray.php:1602 src/Service/Booster/SettingsView.php:257
+#: src/Service/Booster/SettingsView.php:360
+msgid "Performance booster"
+msgstr "Performance-Booster"
+
+#: includes/OptionsArray.php:1604
+msgid "Speeds up the map, the item lists and the availability tables on sites with many bookings. It keeps an index of all timeframes, bookings and restrictions and precomputes the availability of the next 92 days in additional database tables. Every booking updates them immediately. Booking requests are always checked with the original queries.<br>After switching on, the index is built in the background. Until it is complete, the original queries are used.<br>Switch off before downgrading to a version without the booster. After switching on again, the index is rebuilt."
+msgstr "Beschleunigt die Karte, die Artikellisten und die Verfügbarkeitstabellen auf Seiten mit vielen Buchungen. Dafür führt der Booster einen Index aller Zeitrahmen, Buchungen und Einschränkungen und berechnet die Verfügbarkeit der nächsten 92 Tage in zusätzlichen Datenbanktabellen vor. Jede Buchung aktualisiert sie sofort. Buchungsanfragen werden immer mit den ursprünglichen Abfragen geprüft.<br>Nach dem Einschalten wird der Index im Hintergrund aufgebaut. Bis er fertig ist, werden die ursprünglichen Abfragen verwendet.<br>Schalte den Booster aus, bevor du auf eine Version ohne Booster zurückgehst. Nach dem erneuten Einschalten wird der Index neu aufgebaut."
+
+#: includes/OptionsArray.php:1607
+msgid "Enable performance booster"
+msgstr "Performance-Booster aktivieren"
+
+#: src/Service/Booster/Booster.php:349
+msgid "yes"
+msgstr "ja"
+
+#: src/Service/Booster/Booster.php:351
+msgid "no"
+msgstr "nein"
+
+#: src/Service/Booster/Booster.php:352
+msgid "original queries"
+msgstr "ursprüngliche Abfragen"
+
+#: src/Service/Booster/Booster.php:358
+msgid "booster active"
+msgstr "Booster aktiv"
+
+#. translators: %d: progress of the index build in percent
+#: src/Service/Booster/Booster.php:363
+#, php-format
+msgid "building index (%d %%), original queries until finished"
+msgstr "Index wird aufgebaut (%d %%), bis dahin ursprüngliche Abfragen"
+
+#: src/Service/Booster/Booster.php:368
+msgid "waiting for index build, original queries until finished"
+msgstr "Indexaufbau steht aus, bis dahin ursprüngliche Abfragen"
+
+#: src/Service/Booster/Booster.php:372
+msgid "complete"
+msgstr "vollständig"
+
+#: src/Service/Booster/Booster.php:374
+msgid "incomplete"
+msgstr "unvollständig"
+
+#: src/Service/Booster/Booster.php:377
+msgid "precomputed"
+msgstr "vorberechnet"
+
+#: src/Service/Booster/Booster.php:379
+msgid "computed live"
+msgstr "live berechnet"
+
+#: src/Service/Booster/SettingsView.php:608
+msgid "Mode"
+msgstr "Modus"
+
+#: src/Service/Booster/SettingsView.php:626
+#: src/Service/Booster/SettingsView.php:706
+msgid "Index"
+msgstr "Index"
+
+#: src/Service/Booster/SettingsView.php:609
+msgid "Last rebuild"
+msgstr "Letzter Neuaufbau"
+
+#: src/Service/Booster/SettingsView.php:276
+#: src/Service/Booster/SettingsView.php:305
+msgid "Changes take effect with the next page load."
+msgstr "Änderungen wirken ab dem nächsten Seitenaufruf."
+
+#. translators: 1: previous plugin version, 2: plugin version written by other code
+#: src/Service/Booster/Guard.php:275
+#, php-format
+msgid "plugin version was changed by other code (%1$s → %2$s)"
+msgstr "Plugin-Version wurde von anderem Code geändert (%1$s → %2$s)"
+
+#. translators: %d: post id
+#: src/Service/Booster/Guard.php:281
+#, php-format
+msgid "post %d was created without the booster"
+msgstr "Beitrag %d wurde ohne Booster angelegt"
+
+#: src/Service/Booster/Guard.php:285
+msgid "many posts changed without the booster"
+msgstr "viele Beiträge wurden ohne Booster geändert"
+
+#: src/Service/Booster/Diagnostics.php:391
+msgid "The index is being built. Until it is complete, the original queries are used (correct, but slower)."
+msgstr "Der Index wird aufgebaut. Bis er fertig ist, werden die ursprünglichen Abfragen verwendet (korrekt, aber langsamer)."
+
+#. translators: 1: post type label, 2: number of posts in WordPress, 3: number of index rows
+#: src/Service/Booster/Diagnostics.php:399
+#, php-format
+msgid "%1$s: %2$d in WordPress, %3$d in the index. Newly saved posts appear after a few seconds; if the difference persists, run the check."
+msgstr "%1$s: %2$d in WordPress, %3$d im Index. Neu gespeicherte Beiträge erscheinen nach wenigen Sekunden. Bleibt der Unterschied bestehen, starte die Prüfung."
+
+#. translators: %d: booking id
+#: src/Service/Booster/Diagnostics.php:410
+#, php-format
+msgid "Booking %d differs between WordPress and the index. Run the check to repair it."
+msgstr "Buchung %d unterscheidet sich zwischen WordPress und Index. Starte die Prüfung, um sie zu reparieren."
+
+#: src/Service/Booster/Diagnostics.php:417
+msgid "Some precomputed rows are older than 24 hours. They are computed again when used; check that WP-Cron runs."
+msgstr "Einige vorberechnete Zeilen sind älter als 24 Stunden. Sie werden bei Bedarf neu berechnet. Prüfe, ob WP-Cron läuft."
+
+#. translators: %s: name of the cron event
+#: src/Service/Booster/Diagnostics.php:427
+#, php-format
+msgid "The scheduled task %s is missing. It is created again with the next page load."
+msgstr "Die geplante Aufgabe %s fehlt. Sie wird beim nächsten Seitenaufruf neu angelegt."
+
+#. translators: %s: name of the cron event
+#: src/Service/Booster/Diagnostics.php:430
+#, php-format
+msgid "The scheduled task %s is overdue. WP-Cron does not seem to run regularly."
+msgstr "Die geplante Aufgabe %s ist überfällig. WP-Cron scheint nicht regelmäßig zu laufen."
+
+#. translators: %d: number of repaired posts
+#: src/Service/Booster/Diagnostics.php:440
+#, php-format
+msgid "The last deep check repaired %d posts that were changed without the booster (e.g. by an older plugin version)."
+msgstr "Die letzte Tiefenprüfung hat %d Beiträge repariert, die ohne Booster geändert wurden (z. B. von einer älteren Plugin-Version)."
+
+#: src/Service/Booster/Guard.php:291
+msgid "started manually"
+msgstr "manuell gestartet"
+
+#: src/Service/Booster/SettingsView.php:220
+msgid "Performance booster: all checks passed, the index matches WordPress."
+msgstr "Performance-Booster: Alle Prüfungen ohne Befund, der Index stimmt mit WordPress überein."
+
+#. translators: %d: number of repaired entries
+#: src/Service/Booster/SettingsView.php:223
+#, php-format
+msgid "Performance booster: %d differences were found and repaired."
+msgstr "Performance-Booster: %d Abweichungen wurden gefunden und repariert."
+
+#: src/Service/Booster/SettingsView.php:233
+msgid "Performance booster: the booster is switched off."
+msgstr "Performance-Booster: Der Booster ist ausgeschaltet."
+
+#: src/Service/Booster/SettingsView.php:275
+msgid "Switched off: CommonsBooking uses the original queries."
+msgstr "Ausgeschaltet: CommonsBooking verwendet die ursprünglichen Abfragen."
+
+#: src/Service/Booster/SettingsView.php:283
+msgid "Everything is fine"
+msgstr "Alles in Ordnung"
+
+#: src/Service/Booster/SettingsView.php:284
+msgid "Please note"
+msgstr "Hinweis"
+
+#: src/Service/Booster/SettingsView.php:285
+msgid "Problem found"
+msgstr "Problem gefunden"
+
+#: src/Service/Booster/SettingsView.php:627
+msgid "Every timeframe, booking and restriction is copied into the index when it is saved. The numbers on both sides should be equal."
+msgstr "Jeder Zeitrahmen, jede Buchung und jede Einschränkung wird beim Speichern in den Index übernommen. Die Zahlen auf beiden Seiten sollten gleich sein."
+
+#. translators: 1: number of index rows, 2: number of posts in WordPress
+#: src/Service/Booster/SettingsView.php:636
+#, php-format
+msgid "%1$s of %2$s in the index"
+msgstr "%1$s von %2$s im Index"
+
+#: src/Service/Booster/SettingsView.php:641
+msgid "Newest change in WordPress"
+msgstr "Neueste Änderung in WordPress"
+
+#: src/Service/Booster/SettingsView.php:642
+msgid "Newest change in the index"
+msgstr "Neueste Änderung im Index"
+
+#: src/Service/Booster/SettingsView.php:652
+msgid "Precomputed availability"
+msgstr "Vorberechnete Verfügbarkeit"
+
+#: src/Service/Booster/SettingsView.php:654
+msgid "Not in use until the index is complete: every day is computed live."
+msgstr "Nicht in Gebrauch, bis der Index fertig ist: Jeder Tag wird live berechnet."
+
+#. translators: 1: first day, 2: last day
+#: src/Service/Booster/SettingsView.php:665
+#, php-format
+msgid "One row per item and location with the state of every day from %1$s to %2$s. A booking marks its row as changed at once; it is computed again after the response or when it is shown next."
+msgstr "Eine Zeile pro Artikel und Standort mit dem Zustand jedes Tages vom %1$s bis %2$s. Eine Buchung markiert ihre Zeile sofort als geändert. Sie wird nach der Antwort oder beim nächsten Anzeigen neu berechnet."
+
+#: src/Service/Booster/SettingsView.php:671
+msgid "Item/location pairs"
+msgstr "Artikel-Standort-Paare"
+
+#. translators: 1: usable rows, 2: all rows
+#: src/Service/Booster/SettingsView.php:675
+#, php-format
+msgid "%1$s of %2$s up to date"
+msgstr "%1$s von %2$s aktuell"
+
+#: src/Service/Booster/SettingsView.php:679
+msgid "Changed, computed with the next request"
+msgstr "Geändert, wird beim nächsten Aufruf berechnet"
+
+#: src/Service/Booster/SettingsView.php:680
+msgid "Older than 24 hours"
+msgstr "Älter als 24 Stunden"
+
+#: src/Service/Booster/SettingsView.php:686
+msgid "Limited to user roles (always computed live)"
+msgstr "Auf Benutzerrollen beschränkt (immer live berechnet)"
+
+#: src/Service/Booster/SettingsView.php:683
+msgid "Limited to user roles (stored per access profile)"
+msgstr "Auf Benutzerrollen beschränkt (je Zugriffsprofil gespeichert)"
+
+#: src/Service/Booster/SettingsView.php:684
+msgid "Stored access profiles (up to date)"
+msgstr "Gespeicherte Zugriffsprofile (aktuell)"
+
+#: src/Service/Booster/SettingsView.php:697
+msgid "Latest bookings"
+msgstr "Letzte Buchungen"
+
+#: src/Service/Booster/SettingsView.php:698
+msgid "The most recently created, changed or cancelled bookings. The status in the index must match the status in WordPress."
+msgstr "Die zuletzt angelegten, geänderten oder stornierten Buchungen. Der Status im Index muss mit dem Status in WordPress übereinstimmen."
+
+#: src/Service/Booster/SettingsView.php:701
+msgid "No bookings yet."
+msgstr "Noch keine Buchungen."
+
+#: src/Service/Booster/SettingsView.php:706
+msgid "Changed"
+msgstr "Geändert"
+
+#: src/Service/Booster/SettingsView.php:706
+#: src/View/Admin/AssignedTimeframes.php:181
+msgid "Period"
+msgstr "Zeitraum"
+
+#: src/Service/Booster/SettingsView.php:719
+msgid "missing"
+msgstr "fehlt"
+
+#: src/Service/Booster/SettingsView.php:731
+msgid "Latest index activity"
+msgstr "Letzte Index-Aktivität"
+
+#: src/Service/Booster/SettingsView.php:732
+msgid "Every change of a timeframe, booking or restriction that the index processed, including deletions. The last column checks the current state again."
+msgstr "Jede Änderung an Zeitrahmen, Buchungen und Einschränkungen, die der Index verarbeitet hat, auch Löschungen. Die letzte Spalte prüft den aktuellen Stand erneut."
+
+#: src/Service/Booster/SettingsView.php:735
+msgid "No changes recorded since the booster was switched on."
+msgstr "Seit dem Einschalten des Boosters wurden keine Änderungen erfasst."
+
+#: src/Service/Booster/SettingsView.php:740
+msgctxt "index activity"
+msgid "added"
+msgstr "hinzugefügt"
+
+#: src/Service/Booster/SettingsView.php:741
+msgctxt "index activity"
+msgid "changed"
+msgstr "geändert"
+
+#: src/Service/Booster/SettingsView.php:742
+msgctxt "index activity"
+msgid "removed"
+msgstr "entfernt"
+
+#: src/Service/Booster/SettingsView.php:745
+msgctxt "index activity"
+msgid "website"
+msgstr "Website"
+
+#: src/Service/Booster/SettingsView.php:746
+msgctxt "index activity"
+msgid "admin"
+msgstr "admin"
+
+#: src/Service/Booster/SettingsView.php:747
+msgctxt "index activity"
+msgid "scheduled task"
+msgstr "geplante Aufgabe"
+
+#: src/Service/Booster/SettingsView.php:748
+msgctxt "index activity"
+msgid "WP-CLI"
+msgstr "WP-CLI"
+
+#: src/Service/Booster/SettingsView.php:751
+msgid "Post"
+msgstr "Beitrag"
+
+#: src/Service/Booster/SettingsView.php:751
+msgid "Action"
+msgstr "Aktion"
+
+#: src/Service/Booster/SettingsView.php:751
+msgid "Source"
+msgstr "Herkunft"
+
+#: src/Service/Booster/SettingsView.php:751
+msgid "Index now"
+msgstr "Index jetzt"
+
+#: src/Service/Booster/SettingsView.php:779
+msgid "Checks and scheduled tasks"
+msgstr "Prüfungen und geplante Aufgaben"
+
+#: src/Service/Booster/SettingsView.php:785
+msgid "Quick check for changes made without the booster"
+msgstr "Schnellprüfung auf Änderungen ohne Booster"
+
+#: src/Service/Booster/SettingsView.php:786
+msgid "on every page load"
+msgstr "bei jedem Seitenaufruf"
+
+#. translators: %d: post id
+#: src/Service/Booster/SettingsView.php:788
+#, php-format
+msgid "checked up to post %d"
+msgstr "geprüft bis Beitrag %d"
+
+#: src/Service/Booster/SettingsView.php:792
+msgid "Deep check: status and changes of all posts"
+msgstr "Tiefenprüfung: Status und Änderungen aller Beiträge"
+
+#: src/Service/Booster/SettingsView.php:798
+msgid "Index sample (200 random posts)"
+msgstr "Index-Stichprobe (200 zufällige Beiträge)"
+
+#: src/Service/Booster/SettingsView.php:804
+msgid "Availability sample (50 pairs)"
+msgstr "Verfügbarkeits-Stichprobe (50 Paare)"
+
+#: src/Service/Booster/SettingsView.php:810
+msgid "Compute changed and old availability rows"
+msgstr "Geänderte und alte Verfügbarkeitszeilen berechnen"
+
+#. translators: %d: number of computed pairs
+#: src/Service/Booster/SettingsView.php:814
+#, php-format
+msgid "%d computed"
+msgstr "%d berechnet"
+
+#: src/Service/Booster/SettingsView.php:820
+msgid "Task"
+msgstr "Aufgabe"
+
+#: src/Service/Booster/SettingsView.php:820
+msgid "Last run"
+msgstr "Letzter Lauf"
+
+#: src/Service/Booster/SettingsView.php:820
+msgid "Result"
+msgstr "Ergebnis"
+
+#: src/Service/Booster/SettingsView.php:820
+msgid "Next run"
+msgstr "Nächster Lauf"
+
+#: src/Service/Booster/SettingsView.php:839
+msgid "Run all checks now"
+msgstr "Jetzt alle Prüfungen ausführen"
+
+#: src/Service/Booster/SettingsView.php:840
+msgid "Rebuild the index? Until it is complete, the original (slower) queries are used."
+msgstr "Index neu aufbauen? Bis er fertig ist, werden die ursprünglichen (langsameren) Abfragen verwendet."
+
+#: src/Service/Booster/SettingsView.php:840
+msgid "Rebuild index"
+msgstr "Index neu aufbauen"
+
+#: src/Service/Booster/SettingsView.php:841
+msgid "The check compares all posts with the index and a sample of the availability with a fresh computation and repairs differences."
+msgstr "Die Prüfung vergleicht alle Beiträge mit dem Index und eine Stichprobe der Verfügbarkeit mit einer frischen Berechnung und repariert Abweichungen."
+
+#: src/Service/Booster/SettingsView.php:877
+msgid "matches"
+msgstr "stimmt überein"
+
+#: src/Service/Booster/SettingsView.php:878
+msgid "being processed"
+msgstr "wird verarbeitet"
+
+#: src/Service/Booster/SettingsView.php:879
+msgid "differs"
+msgstr "weicht ab"
+
+#: src/Service/Booster/SettingsView.php:99
+#: src/Service/Booster/SettingsView.php:932
+msgid "You are not allowed to do this."
+msgstr "Dazu bist du nicht berechtigt."
+
+#. translators: %s: human readable time difference, e.g. "5 mins"
+#: src/Service/Booster/SettingsView.php:967
+#, php-format
+msgid "%s ago"
+msgstr "vor %s"
+
+#: src/Service/Booster/SettingsView.php:1004
+msgid "not yet"
+msgstr "noch nicht"
+
+#. translators: %d: number of repaired differences
+#: src/Service/Booster/SettingsView.php:1016
+#, php-format
+msgid "%d difference repaired"
+msgid_plural "%d differences repaired"
+msgstr[0] "%d Abweichung repariert"
+msgstr[1] "%d Abweichungen repariert"
+
+#: src/Service/Booster/SettingsView.php:1017
+msgid "no differences"
+msgstr "keine Abweichungen"
+
+#. translators: %d: number of checked entries
+#: src/Service/Booster/SettingsView.php:1020
+#, php-format
+msgid "%d checked"
+msgstr "%d geprüft"
+
+#. translators: %s: human readable time difference
+#: src/Service/Booster/SettingsView.php:1034
+#, php-format
+msgid "overdue for %s"
+msgstr "seit %s überfällig"
+
+#: src/Service/Booster/SettingsView.php:1037
+msgid "now"
+msgstr "jetzt"
+
+#. translators: %s: human readable time difference
+#: src/Service/Booster/SettingsView.php:1041
+#, php-format
+msgid "in %s"
+msgstr "in %s"
+
+#: includes/Public.php:97
+msgid "Please wait …"
+msgstr "Bitte warten …"
+
+#: src/Wordpress/CustomPostType/Booking.php:211
+msgid "Other booking requests for this item are being processed right now. Please try again in a moment."
+msgstr "Für diesen Artikel werden gerade andere Buchungsanfragen bearbeitet. Bitte versuche es gleich noch einmal."
+
+#: src/View/Admin/AssignedTimeframes.php:48
+msgid "Assigned timeframes"
+msgstr "Zugeordnete Zeitrahmen"
+
+#: src/View/Admin/AssignedTimeframes.php:116
+msgid "All timeframes and restrictions assigned to this item, whether directly, via a list, a category or \"all\". Holidays and blocked timeframes only apply at locations that are selected in the timeframe as well. The column \"Applies at\" shows where. ⚠ marks entries that are assigned but currently have no effect."
+msgstr "Alle Zeitrahmen und Einschränkungen, die diesem Artikel zugeordnet sind – direkt, über eine Liste, eine Kategorie oder „alle“. Feiertage und Blockierungen wirken nur an Standorten, die im Zeitrahmen ebenfalls ausgewählt sind. Die Spalte „Wirkt an“ zeigt, wo. ⚠ markiert Einträge, die zugeordnet sind, aber derzeit nicht wirken."
+
+#: src/View/Admin/AssignedTimeframes.php:117
+msgid "All timeframes and restrictions assigned to this location, whether directly, via a list, a category or \"all\". Holidays and blocked timeframes only apply to items that are selected in the timeframe as well. The column \"Affects items\" shows which ones. ⚠ marks entries that are assigned but currently have no effect."
+msgstr "Alle Zeitrahmen und Einschränkungen, die diesem Standort zugeordnet sind – direkt, über eine Liste, eine Kategorie oder „alle“. Feiertage und Blockierungen wirken nur für Artikel, die im Zeitrahmen ebenfalls ausgewählt sind. Die Spalte „Betrifft Artikel“ zeigt, welche. ⚠ markiert Einträge, die zugeordnet sind, aber derzeit nicht wirken."
+
+#: src/View/Admin/AssignedTimeframes.php:186
+msgid "Applies at"
+msgstr "Wirkt an"
+
+#: src/View/Admin/AssignedTimeframes.php:186
+msgid "Affects items"
+msgstr "Betrifft Artikel"
+
+#: src/View/Admin/AssignedTimeframes.php:131
+msgid "Bookable at:"
+msgstr "Buchbar an:"
+
+#: src/View/Admin/AssignedTimeframes.php:132
+msgid "Bookable items:"
+msgstr "Buchbare Artikel:"
+
+#. translators: 1: category names, 2: number of items or locations
+#: src/View/Admin/AssignedTimeframes.php:414
+#, php-format
+msgid "Category: %1$s (%2$d)"
+msgstr "Kategorie: %1$s (%2$d)"
+
+#: src/View/Admin/AssignedTimeframes.php:100
+msgid "Current"
+msgstr "Aktuell"
+
+#: src/View/Admin/AssignedTimeframes.php:101
+msgid "Upcoming"
+msgstr "Zukünftig"
+
+#: src/View/Admin/AssignedTimeframes.php:102
+msgid "Expired"
+msgstr "Abgelaufen"
+
+#. translators: %d: number of entries not shown
+#: src/View/Admin/AssignedTimeframes.php:204
+#, php-format
+msgid "%d more entries are not shown."
+msgstr "%d weitere Einträge werden nicht angezeigt."
+
+#: src/View/Admin/AssignedTimeframes.php:385
+msgid "Slot"
+msgstr "Slot"
+
+#. translators: %d: number of items or locations
+#: src/View/Admin/AssignedTimeframes.php:417
+#, php-format
+msgid "List (%d)"
+msgstr "Liste (%d)"
+
+#: src/View/Admin/AssignedTimeframes.php:98
+msgid "No timeframes or restrictions are assigned."
+msgstr "Es sind keine Zeitrahmen oder Einschränkungen zugeordnet."
+
+#: src/View/Admin/AssignedTimeframes.php:182
+msgid "Repetition"
+msgstr "Wiederholung"
+
+#: src/Repository/AssignedTimeframes.php:387
+msgid "Restriction: notice"
+msgstr "Einschränkung: Hinweis"
+
+#: src/Repository/AssignedTimeframes.php:387
+msgid "Restriction: total breakdown"
+msgstr "Einschränkung: Totalausfall"
+
+#: src/View/Admin/AssignedTimeframes.php:81
+msgid "Save the post first to see its timeframes."
+msgstr "Speichere zuerst, um die zugeordneten Zeitrahmen zu sehen."
+
+#: src/View/Admin/AssignedTimeframes.php:149
+msgid "Show in timeframe list"
+msgstr "In der Zeitrahmen-Liste anzeigen"
+
+#: src/View/Admin/AssignedTimeframes.php:180
+msgid "Title (status)"
+msgstr "Titel (Status)"
+
+#: src/View/Admin/AssignedTimeframes.php:294
+msgid "active"
+msgstr "aktiv"
+
+#: src/View/Admin/AssignedTimeframes.php:295
+msgid "solved"
+msgstr "behoben"
+
+#: src/View/Admin/AssignedTimeframes.php:296
+msgid "not active"
+msgstr "nicht aktiv"
+
+#. translators: %d: number of items or locations
+#: src/View/Admin/AssignedTimeframes.php:407
+msgid "all"
+msgstr "alle"
+
+#. translators: %d: number of items or locations
+#: src/View/Admin/AssignedTimeframes.php:407
+#, php-format
+msgid "all (%d)"
+msgstr "alle (%d)"
+
+#: src/View/Admin/AssignedTimeframes.php:321
+msgid "assigned, but not at a location of this item"
+msgstr "zugeordnet, aber an keinem Standort dieses Artikels"
+
+#: src/View/Admin/AssignedTimeframes.php:322
+msgid "assigned, but not for an item of this location"
+msgstr "zugeordnet, aber für keinen Artikel dieses Standorts"
+
+#: src/View/Admin/AssignedTimeframes.php:363
+msgid "every day"
+msgstr "jeden Tag"
+
+#: src/View/Admin/AssignedTimeframes.php:259
+msgid "managed by an administrator"
+msgstr "verwaltet von einem Admin"
+
+#: src/View/Admin/AssignedTimeframes.php:133
+msgid "none (no bookable timeframe)"
+msgstr "keine (kein buchbarer Zeitrahmen)"
+
+#: src/View/Admin/AssignedTimeframes.php:314
+msgid "not published"
+msgstr "nicht veröffentlicht"
+
+#: src/View/Admin/AssignedTimeframes.php:269
+msgid "open end"
+msgstr "offen"
+
+#: src/View/Admin/AssignedTimeframes.php:317
+msgid "restriction not active"
+msgstr "Einschränkung nicht aktiv"
+
+#. translators: %d: number of further items or locations
+#: src/View/Admin/AssignedTimeframes.php:446
+#, php-format
+msgid "%d more"
+msgid_plural "%d more"
+msgstr[0] "%d weiterer"
+msgstr[1] "%d weitere"
+
+#: src/View/Admin/AssignedTimeframes.php:172
+msgid "No entries."
+msgstr "Keine Einträge."
+
+#: src/Service/Booster/SettingsView.php:337
+msgid "Switched off"
+msgstr "Ausgeschaltet"
+
+#. translators: %d: progress of the setup in percent
+#: src/Service/Booster/SettingsView.php:342
+#, php-format
+msgid "Being set up (%d %%)"
+msgstr "Wird eingerichtet (%d %%)"
+
+#: src/Service/Booster/SettingsView.php:343
+msgid "Waiting to be set up"
+msgstr "Wartet auf die Einrichtung"
+
+#: src/Service/Booster/SettingsView.php:346
+msgid "Active, everything is fine"
+msgstr "Aktiv, alles in Ordnung"
+
+#: src/Service/Booster/SettingsView.php:347
+msgid "Active, please note"
+msgstr "Aktiv, bitte beachten"
+
+#: src/Service/Booster/SettingsView.php:348
+msgid "Active, problem found"
+msgstr "Aktiv, Problem gefunden"
+
+#: src/Service/Booster/SettingsView.php:362
+msgid "New"
+msgstr "Neu"
+
+#. translators: %d: number of notes
+#: src/Service/Booster/SettingsView.php:373
+#, php-format
+msgid "%d note, details in the settings"
+msgid_plural "%d notes, details in the settings"
+msgstr[0] "%d Hinweis, Details in den Einstellungen"
+msgstr[1] "%d Hinweise, Details in den Einstellungen"
+
+#. translators: 1: entries in the index, 2: all entries
+#. translators: 1: up-to-date calendars, 2: all calendars
+#: src/Service/Booster/SettingsView.php:388
+#: src/Service/Booster/SettingsView.php:395
+#, php-format
+msgid "%1$s of %2$s"
+msgstr "%1$s von %2$s"
+
+#: src/Service/Booster/SettingsView.php:389
+msgid "timeframes, bookings and restrictions captured"
+msgstr "Zeitrahmen, Buchungen und Einschränkungen erfasst"
+
+#: src/Service/Booster/SettingsView.php:396
+msgid "item calendars prepared"
+msgstr "Artikelkalender vorbereitet"
+
+#: src/Service/Booster/SettingsView.php:400
+msgid "item calendars are prepared when the map is shown next"
+msgstr "Artikelkalender werden beim nächsten Aufruf der Karte vorbereitet"
+
+#: src/Service/Booster/SettingsView.php:412
+msgid "Makes the map, item lists and calendars noticeably faster on sites with many items and bookings."
+msgstr "Macht Karte, Artikellisten und Kalender auf Seiten mit vielen Artikeln und Buchungen spürbar schneller."
+
+#: src/Service/Booster/SettingsView.php:413
+msgid "Status and settings"
+msgstr "Status und Einstellungen"
+
+#: src/Service/Booster/SettingsView.php:413
+msgid "Switch on in the settings"
+msgstr "In den Einstellungen einschalten"
+
+#. translators: %s: human readable time difference, e.g. "5 mins"
+#: src/Service/Booster/SettingsView.php:407
+#, php-format
+msgid "Last updated %s ago"
+msgstr "Zuletzt aktualisiert vor %s"
+
+#: src/Service/Booster/SettingsView.php:353
+msgid "Active, item calendars are being prepared"
+msgstr "Aktiv, Artikelkalender werden vorbereitet"
+
+#: src/Service/Booster/SettingsView.php:370
+msgid "This happens automatically with the next page view and takes a few seconds. Until then, the calendars are computed as without the booster."
+msgstr "Das geschieht automatisch beim nächsten Seitenaufruf und dauert wenige Sekunden. Bis dahin werden die Kalender wie ohne Booster berechnet."
+
+#: src/Service/Booster/Diagnostics.php:360
+msgid "The setup is not making progress. Probably the automatic background tasks of this website do not run (e.g. because of a password protection). Until the setup is finished, CommonsBooking is slower. Use \"Finish setup now\" to finish it here."
+msgstr "Die Einrichtung kommt nicht voran. Wahrscheinlich laufen die automatischen Hintergrundaufgaben dieser Website nicht (z. B. wegen eines Passwortschutzes). Bis die Einrichtung abgeschlossen ist, ist CommonsBooking langsamer. Mit „Einrichtung jetzt abschließen“ wird sie hier abgeschlossen."
+
+#: src/Service/Booster/Diagnostics.php:385
+msgid "The database tables of the booster are missing (e.g. after moving the database). \"Rebuild index\" creates them again."
+msgstr "Die Datenbanktabellen des Boosters fehlen (z. B. nach dem Umzug der Datenbank). „Index neu aufbauen“ legt sie wieder an."
+
+#: src/Service/Booster/Guard.php:288
+msgid "the database tables of the booster were missing"
+msgstr "die Datenbanktabellen des Boosters fehlten"
+
+#: src/Service/Booster/SettingsView.php:132
+msgid "The booster is switched off."
+msgstr "Der Booster ist ausgeschaltet."
+
+#. translators: %d: progress in percent
+#: src/Service/Booster/SettingsView.php:147
+#, php-format
+msgid "Setup in progress … %d %%"
+msgstr "Einrichtung läuft … %d %%"
+
+#. translators: %d: progress in percent
+#: src/Service/Booster/SettingsView.php:170
+#, php-format
+msgid "Item calendars are being prepared … %d %%"
+msgstr "Artikelkalender werden vorbereitet … %d %%"
+
+#: src/Service/Booster/SettingsView.php:179
+msgid "Done, the booster is active."
+msgstr "Fertig, der Booster ist aktiv."
+
+#: src/Service/Booster/SettingsView.php:226
+msgid "Performance booster: the index is being rebuilt. Until then, the original queries are used."
+msgstr "Performance-Booster: Der Index wird neu aufgebaut. Bis dahin werden die ursprünglichen Abfragen verwendet."
+
+#: src/Service/Booster/SettingsView.php:228
+msgid "Performance booster: the setup is complete, the booster is active."
+msgstr "Performance-Booster: Die Einrichtung ist abgeschlossen, der Booster ist aktiv."
+
+#: src/Service/Booster/SettingsView.php:230
+msgid "Performance booster: part of the setup was done. Click \"Finish setup now\" again to continue."
+msgstr "Performance-Booster: Ein Teil der Einrichtung ist erledigt. Zum Fortsetzen erneut auf „Einrichtung jetzt abschließen“ klicken."
+
+#: src/Service/Booster/SettingsView.php:258
+#: src/Service/Booster/SettingsView.php:382
+#: src/Service/Booster/SettingsView.php:500
+msgid "Finish setup now"
+msgstr "Einrichtung jetzt abschließen"
+
+#: src/Service/Booster/SettingsView.php:379
+msgid "The setup is not making progress."
+msgstr "Die Einrichtung kommt nicht voran."
+
+#: src/Service/Booster/SettingsView.php:473
+msgid "Setup"
+msgstr "Einrichtung"
+
+#: src/Service/Booster/SettingsView.php:480
+#: src/Service/Booster/SettingsView.php:556
+msgid "Item calendars"
+msgstr "Artikelkalender"
+
+#: src/Service/Booster/SettingsView.php:494
+msgid "Setup in progress …"
+msgstr "Einrichtung läuft …"
+
+#: src/Service/Booster/SettingsView.php:495
+msgid "The setup was interrupted (e.g. by a time limit of the server). Click the button again to continue."
+msgstr "Die Einrichtung wurde unterbrochen (z. B. durch ein Zeitlimit des Servers). Zum Fortsetzen den Button erneut anklicken."
+
+#: src/Service/Booster/SettingsView.php:502
+msgid "The setup normally runs by itself in the background. This button finishes it right here. Please keep this page open until it is done."
+msgstr "Die Einrichtung läuft normalerweise von selbst im Hintergrund. Mit diesem Button wird sie direkt hier abgeschlossen. Bitte die Seite geöffnet lassen, bis sie fertig ist."
+
+#. translators: 1: name of the cron event, 2: minutes
+#: src/Service/Booster/SettingsView.php:508
+#, php-format
+msgid "Technical details: the scheduled task %1$s is overdue by %2$d minutes. Alternatively, run \"wp commonsbooking booster rebuild\" (WP-CLI)."
+msgstr "Technische Details: Die geplante Aufgabe %1$s ist seit %2$d Minuten überfällig. Alternativ „wp commonsbooking booster rebuild“ (WP-CLI) ausführen."
+
+#. translators: %s: name of the cron event
+#: src/Service/Booster/SettingsView.php:510
+#, php-format
+msgid "Technical details: the scheduled task %s is missing. Alternatively, run \"wp commonsbooking booster rebuild\" (WP-CLI)."
+msgstr "Technische Details: Die geplante Aufgabe %s fehlt. Alternativ „wp commonsbooking booster rebuild“ (WP-CLI) ausführen."
+
+#: src/Service/Booster/SettingsView.php:155
+msgid "Item calendars are being prepared …"
+msgstr "Artikelkalender werden vorbereitet …"
+
+#: src/View/Admin/AssignedTimeframes.php:46
+msgid "Timeframes of the same item and location"
+msgstr "Zeitrahmen mit demselben Artikel und Standort"
+
+#: src/View/Admin/AssignedTimeframes.php:130
+msgid "The other timeframes of this item and location are shown here after saving."
+msgstr "Die anderen Zeitrahmen dieses Artikels und Standorts werden hier nach dem Speichern angezeigt."
+
+#: src/View/Admin/AssignedTimeframes.php:141
+msgid "Other timeframes that contain settings for the same combination of item and location, i.e. share at least one item and one location with this timeframe. They can be bookable timeframes, holidays or repairs, whatever their status. ⚠ marks entries that are not published."
+msgstr "Andere Zeitrahmen mit Einstellungen zur selben Kombination aus Artikel und Standort, d. h. sie haben mindestens einen Artikel und einen Standort mit diesem Zeitrahmen gemeinsam. Das können buchbare Zeitrahmen, Feiertage oder Reparaturen sein, unabhängig vom Status. ⚠ kennzeichnet Einträge, die nicht veröffentlicht sind."
+
+#: src/View/Admin/AssignedTimeframes.php:144
+msgid "No item or location is selected yet. Select them and save the timeframe to see the other timeframes of this combination."
+msgstr "Es sind noch kein Artikel und kein Standort ausgewählt. Wähle sie aus und speichere den Zeitrahmen, um die anderen Zeitrahmen dieser Kombination zu sehen."
+
+#: src/View/Admin/AssignedTimeframes.php:152
+msgid "There are no other timeframes for this combination of item and location."
+msgstr "Für diese Kombination aus Artikel und Standort gibt es keine anderen Zeitrahmen."
+
+#: src/View/Admin/AssignedTimeframes.php:175
+msgid "Item:"
+msgstr "Artikel:"
+
+#: src/View/Admin/AssignedTimeframes.php:175
+msgid "Location:"
+msgstr "Standort:"
+
+#: src/View/Admin/AssignedTimeframes.php:179
+msgid "all timeframes"
+msgstr "alle Zeitrahmen"
 
 #: src/Model/Booking.php:1032
 #~ msgid "Unconfirmed"
